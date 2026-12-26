@@ -1,1 +1,15 @@
 * text=auto eol=lf
+
+# Left out of the archive GitHub makes of a tag, which sites install from. The tests need balafama around them.
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/AGENTS.md export-ignore
+/DECISIONS.md export-ignore
+/FEATURES.md export-ignore
+/FINDINGS.md export-ignore
+/REPORT.md export-ignore
+/build export-ignore
+/dev export-ignore
+/phpunit.xml export-ignore
+/tests export-ignore
+/.phpunit.cache export-ignore

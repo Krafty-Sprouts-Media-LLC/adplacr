@@ -1,11 +1,21 @@
 {
     "name": "krafty-sprouts/adplacr",
-    "description": "Ad Placr for TemeCMS: places ad code inside articles.",
+    "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
     "type": "teme-plugin",
     "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Krafty Sprouts Media, LLC"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Krafty-Sprouts-Media-LLC/adplacr/issues",
+        "docs": "https://github.com/Krafty-Sprouts-Media-LLC/adplacr#readme",
+        "source": "https://github.com/Krafty-Sprouts-Media-LLC/adplacr"
+    },
     "require": {
         "php": "^8.4",
-        "teme/contracts": "*"
+        "teme/contracts": "^1.36"
     },
     "autoload": {
         "psr-4": {

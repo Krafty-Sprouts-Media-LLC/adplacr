@@ -1,6 +1,6 @@
 # Report: Ad Placr on TemeCMS
 
-Package `krafty-sprouts/adplacr`, code `adplacr`, version 0.2.0 (this report describes 0.1.0; later changes are in `CHANGELOG.md`). Built against Teme 0.8.0-alpha.1 and updated on 2026-11-22 to Teme 1.0.0 (`requires.teme` was `^1.0` then and is `^1.11` now; see "Where I stopped").
+Package `krafty-sprouts/adplacr`, code `adplacr`, version 0.2.0 (this report describes 0.1.0; later changes are in `CHANGELOG.md`). Built against Teme 0.8.0-alpha.1 and updated on 2026-11-22 to Teme 1.0.0 (`requires.teme` was `^1.0` then and is `^1.36` now; see "Where I stopped").
 The WordPress plugin was only read. I changed nothing in teme-dev's code. On 2026-11-22 teme-dev's own code was updated to Teme 1.0.0 by another session.
 
 ## What works

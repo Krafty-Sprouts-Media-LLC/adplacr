@@ -6,7 +6,7 @@
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
     "version": "0.2.0",
     "requires": {
-        "teme": "^1.11"
+        "teme": "^1.36"
     },
     "plugin": "KraftySprouts\\AdPlacr\\AdPlacr",
     "capabilities": [
@@ -16,6 +16,7 @@
     ],
     "author": "Krafty Sprouts Media, LLC",
     "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/Krafty-Sprouts-Media-LLC/adplacr",
     "contributes": {
         "settings": [
             {

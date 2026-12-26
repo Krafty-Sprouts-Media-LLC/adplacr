@@ -39,7 +39,7 @@ Formatting and static analysis, with the site's own tools:
 
 ## Teme versions
 
-The plugin asks for Teme `^1.11`, which Teme 4.0.0 accepts too; the feature tests set `teme.version` to `4.0.0`. A plugin with `schedules` is enabled with `php artisan teme:plugins:enable krafty-sprouts/adplacr --agree --as=<administrator email>`. Where the work stopped and what to build next is in `REPORT.md` ("Where I stopped").
+The plugin asks for `^1.36`, the plugin kit that Teme 3.1 brought; it was tested on Teme 4.0.0, the feature tests set `teme.version` to `4.0.0`. A plugin with `schedules` is enabled with `php artisan teme:plugins:enable krafty-sprouts/adplacr --agree --as=<administrator email>`. Where the work stopped and what to build next is in `REPORT.md` ("Where I stopped").
 
 ## Read first
 

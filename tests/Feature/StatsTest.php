@@ -26,7 +26,7 @@ uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->seed(RoleSeeder::class);
-    config(['teme.version' => '1.0.0']);
+    config(['teme.version' => '4.0.0']);
     app()->instance(Elevation::class, new OperatorElevation);
     config(['teme.plugin_paths' => [realpath(__DIR__.'/../..')]]);
     app(PluginRegistry::class)->flush();

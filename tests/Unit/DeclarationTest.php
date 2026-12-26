@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use KraftySprouts\AdPlacr\Settings\Declaration;
 
-const MANIFEST_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'multiselect', 'url', 'urls', 'email', 'secret', 'color'];
+const MANIFEST_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'multiselect', 'url', 'urls', 'email', 'secret', 'color', 'code'];
 
 /**
  * @return array<string, array<string, mixed>> the declared settings, by key
@@ -52,6 +52,16 @@ it('gives every slot the same fields, so no slot can be set up with less', funct
 
     foreach ([2, 3, 4, 5] as $n) {
         expect($fields($n))->toBe($fields(1));
+    }
+});
+
+it('declares every ad code field as code whose scripts a person may approve', function (): void {
+    $s = declared();
+
+    foreach (range(1, Declaration::SLOTS) as $n) {
+        foreach (['code', 'mobile_code', 'code_b', 'mobile_code_b'] as $field) {
+            expect($s["ad{$n}_{$field}"])->toMatchArray(['type' => 'code', 'scripts' => true, 'default' => '']);
+        }
     }
 });
 

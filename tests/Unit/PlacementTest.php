@@ -26,13 +26,13 @@ function adWith(array $over): Ad
 it('puts an ad after paragraph N', function (): void {
     $p = positionFor(['position' => 'after_paragraph', 'paragraph' => 4]);
 
-    expect($p->kind)->toBe(Position::AFTER_PARAGRAPH)->and($p->args)->toBe(['n' => 4]);
+    expect($p->kind)->toBe(Position::AFTER_PARAGRAPH)->and($p->args)->toMatchArray(['n' => 4]);
 });
 
 it('puts an ad before paragraph N by placing it after paragraph N-1', function (): void {
     $p = positionFor(['position' => 'before_paragraph', 'paragraph' => 4]);
 
-    expect($p->kind)->toBe(Position::AFTER_PARAGRAPH)->and($p->args)->toBe(['n' => 3]);
+    expect($p->kind)->toBe(Position::AFTER_PARAGRAPH)->and($p->args)->toMatchArray(['n' => 3]);
 });
 
 it('puts an ad before paragraph 1 at the start of the article', function (): void {
@@ -47,7 +47,7 @@ it('puts an ad before or after the whole article', function (): void {
 it('repeats an ad every few paragraphs up to the most repeats', function (): void {
     $p = positionFor(['position' => 'every_paragraphs', 'paragraph' => 3, 'repeat_max' => 4]);
 
-    expect($p->kind)->toBe(Position::EVERY_PARAGRAPHS)->and($p->args)->toBe(['n' => 3, 'max' => 4]);
+    expect($p->kind)->toBe(Position::EVERY_PARAGRAPHS)->and($p->args)->toMatchArray(['n' => 3, 'max' => 4]);
 });
 
 it('places an ad before or after the Nth heading of a level', function (): void {

@@ -22,7 +22,7 @@ it('draws an active ad as one insertion keyed by its slot', function (): void {
     expect($insertions)->toHaveCount(1)
         ->and($insertions[0]->key)->toBe('adplacr.ad-1')
         ->and($insertions[0]->at->kind)->toBe(Position::AFTER_PARAGRAPH)
-        ->and($insertions[0]->at->args)->toBe(['n' => 2])
+        ->and($insertions[0]->at->args)->toMatchArray(['n' => 2])
         ->and($insertions[0]->html)->toContain('<ins>ad</ins>')->toContain('id="adplacr-ad-1"');
 });
 

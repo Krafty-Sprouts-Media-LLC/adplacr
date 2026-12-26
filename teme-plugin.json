@@ -6,7 +6,7 @@
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
     "version": "0.1.0",
     "requires": {
-        "teme": "^1.0"
+        "teme": "^1.11"
     },
     "plugin": "KraftySprouts\\AdPlacr\\AdPlacr",
     "capabilities": [
@@ -139,17 +139,19 @@
             },
             {
                 "key": "ad1_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 1: ad code",
-                "description": "The code from your ad network. Scripts that load from a web address and iframes work; scripts written inline in the code are removed by Teme.",
-                "default": ""
+                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad1_mobile_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 1: mobile ad code",
                 "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad1_alignment",
@@ -222,17 +224,19 @@
             },
             {
                 "key": "ad1_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 1: version B ad code",
                 "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad1_mobile_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 1: version B mobile ad code",
                 "description": "Optional mobile code for version B.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad1_weight_a",
@@ -326,17 +330,19 @@
             },
             {
                 "key": "ad2_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 2: ad code",
-                "description": "The code from your ad network. Scripts that load from a web address and iframes work; scripts written inline in the code are removed by Teme.",
-                "default": ""
+                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad2_mobile_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 2: mobile ad code",
                 "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad2_alignment",
@@ -409,17 +415,19 @@
             },
             {
                 "key": "ad2_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 2: version B ad code",
                 "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad2_mobile_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 2: version B mobile ad code",
                 "description": "Optional mobile code for version B.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad2_weight_a",
@@ -513,17 +521,19 @@
             },
             {
                 "key": "ad3_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 3: ad code",
-                "description": "The code from your ad network. Scripts that load from a web address and iframes work; scripts written inline in the code are removed by Teme.",
-                "default": ""
+                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad3_mobile_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 3: mobile ad code",
                 "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad3_alignment",
@@ -596,17 +606,19 @@
             },
             {
                 "key": "ad3_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 3: version B ad code",
                 "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad3_mobile_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 3: version B mobile ad code",
                 "description": "Optional mobile code for version B.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad3_weight_a",
@@ -700,17 +712,19 @@
             },
             {
                 "key": "ad4_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 4: ad code",
-                "description": "The code from your ad network. Scripts that load from a web address and iframes work; scripts written inline in the code are removed by Teme.",
-                "default": ""
+                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad4_mobile_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 4: mobile ad code",
                 "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad4_alignment",
@@ -783,17 +797,19 @@
             },
             {
                 "key": "ad4_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 4: version B ad code",
                 "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad4_mobile_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 4: version B mobile ad code",
                 "description": "Optional mobile code for version B.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad4_weight_a",
@@ -887,17 +903,19 @@
             },
             {
                 "key": "ad5_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 5: ad code",
-                "description": "The code from your ad network. Scripts that load from a web address and iframes work; scripts written inline in the code are removed by Teme.",
-                "default": ""
+                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad5_mobile_code",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 5: mobile ad code",
                 "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad5_alignment",
@@ -970,17 +988,19 @@
             },
             {
                 "key": "ad5_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 5: version B ad code",
                 "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad5_mobile_code_b",
-                "type": "textarea",
+                "type": "code",
                 "label": "Ad 5: version B mobile ad code",
                 "description": "Optional mobile code for version B.",
-                "default": ""
+                "default": "",
+                "scripts": true
             },
             {
                 "key": "ad5_weight_a",

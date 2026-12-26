@@ -22,7 +22,7 @@ Details and the exact missing sockets are in `FEATURES.md` (every WordPress feat
 
 - **Header, footer, sticky footer, side rails, front page, blog index and archive locations; sidebar widget; shortcode; block.** Teme only gives plugins one place to put content: inside a published article. There is no plugin socket for the page's head, body start or end, for listing pages, widgets or shortcodes.
 - **Visitor rules (logged in or guest) and URL rules.** `ArticleFacts` carries neither, and pages are cached for everyone.
-- **Inline `<script>` in ad code is removed by Teme.** AdSense's per-unit `push({})` snippet is exactly that, so manual AdSense units draw but do not fill. Auto ads and iframe or script-by-address networks work (F-08).
+- **Ad code needs the site owner's approval.** Under each ad code box, a person who may change site code allows the websites the ad loads from and approves its inline scripts, such as AdSense's `push({})`; until then they stay blocked (D-17). A network whose websites keep changing, as AdSense's do, can still be blocked at a website nobody allowed. Not yet looked at in a browser.
 - **Unlimited ads, duplicate, trash, list screen, save-time warnings, statistics dashboard and per-ad stats.** A plugin cannot add admin pages, lists or repeating fields (F-11); the screen is one flat list of 105 fields (F-17).
 - **Hooks for other plugins** (`ad_placr_impression` and the filters): plugins cannot publish hooks.
 - **`ads.txt` and per-post switches** do not exist in the WordPress plugin; Teme core already has both.
@@ -71,7 +71,7 @@ Open **Settings › Plugin settings › Ad Placr**, set an ad to Active, paste s
 3. **Drop the snapshot table.** If route handlers can really read the settings (`public-routes.md` says yes, `tables.md` says no: F-20), `adplacr_live` and the `SettingsChanged` listener can go; try it and see.
 4. **Page-level locations** (`pages.insert`): header, footer, sticky footer and rails, front page, blog index and archive. These are the biggest missing part of the WordPress plugin.
 5. **An admin area** (`contributes.area`): an ad list with repeater forms instead of five numbered slots, duplicate, and statistics charts from the stored daily counts. Do this after step 4, because some of 1.0's admin panels may still be incomplete ("still to come" in `settings.md`).
-6. **Inline-script approval** for AdSense-style code, once Teme draws the approval control (the page says it does not yet).
+6. **Inline-script approval**: done on 2026-12-26 (D-17); still to try with a real ad network in a browser.
 7. **URL rule** from `path`, and **hooks for other plugins** (`contributes.hooks`).
 
 Still not possible on 1.0.0: a shortcode or block (no plugin cards), a logged-in/guest rule (pages are cached for everyone), and a sidebar widget (only region positions).

@@ -12,6 +12,12 @@ use App\Domain\Plugins\PluginLoader;
 use App\Domain\Plugins\PluginRegistry;
 use App\Domain\Settings\Operations\Input\UpdateSettingsInput;
 use App\Domain\Settings\Operations\UpdateSettings;
+use App\Domain\Site\Insertions\Operations\AllowPluginWebsite;
+use App\Domain\Site\Insertions\Operations\ApprovePluginScript;
+use App\Domain\Site\Insertions\Operations\Input\AllowPluginWebsiteInput;
+use App\Domain\Site\Insertions\Operations\Input\ApprovePluginScriptInput;
+use App\Domain\Site\Insertions\Scripts\PluginScript;
+use App\Domain\Site\Insertions\Websites\PluginWebsite;
 use App\Domain\Support\Security\Elevation;
 use App\Domain\Support\Security\OperatorElevation;
 use App\Models\User;
@@ -33,7 +39,7 @@ const PLUGIN = __DIR__.'/../..';
 
 beforeEach(function (): void {
     $this->seed(RoleSeeder::class);
-    config(['teme.version' => '1.0.0']);
+    config(['teme.version' => '4.0.0']);
     app()->instance(Elevation::class, new OperatorElevation);
 
     config(['teme.plugin_paths' => [realpath(PLUGIN)]]);
@@ -89,6 +95,12 @@ function openPage(string $path): TestResponse
     return TestResponse::fromBaseResponse(app(HttpKernel::class)->handle($request), $request);
 }
 
+/** The page's content security policy, whether the site enforces it or only reports. */
+function contentPolicy(TestResponse $response): string
+{
+    return $response->headers->get('Content-Security-Policy').$response->headers->get('Content-Security-Policy-Report-Only');
+}
+
 it('is accepted by Teme: found, valid, enabled, with the settings it declares', function (): void {
     $found = app(PluginRegistry::class)->find('krafty-sprouts/adplacr');
 
@@ -127,16 +139,26 @@ it('respects the built-in "No inserted content" switch on an article', function 
     expect(openPage($path)->assertOk()->getContent())->not->toContain('SWITCHED-OFF');
 });
 
-it('keeps ad code that loads from an address and removes inline scripts, as Teme cleans insertions', function (): void {
-    saveAdSettings($this->admin, ['ad1_status' => 'active', 'ad1_code' => '<script async src="https://ads.example.net/a.js"></script><script>window.bad=1</script><ins>K</ins>']);
-    $path = publishedArticle($this->editor, 'Cleaned');
+it('holds back an ad\'s website and inline script until the site owner approves each', function (): void {
+    saveAdSettings($this->admin, ['ad1_status' => 'active', 'ad1_code' => '<script async src="https://ads.example.net/a.js"></script><script>window.adUnit=1</script><ins>K</ins>']);
+    $path = publishedArticle($this->editor, 'Approved');
 
-    $response = openPage($path)->assertOk();
-    $html = $response->getContent();
+    $before = openPage($path)->assertOk();
+    $website = PluginWebsite::query()->where('plugin_code', 'adplacr')->sole();
+    $script = PluginScript::query()->where('plugin_code', 'adplacr')->sole();
 
-    expect($html)->toContain('src="https://ads.example.net/a.js"')
-        ->and($html)->not->toContain('window.bad=1')
-        ->and((string) $response->headers->get('Content-Security-Policy-Report-Only').$response->headers->get('Content-Security-Policy'))->toContain('https://ads.example.net');
+    expect($before->getContent())->toContain('src="https://ads.example.net/a.js"')->not->toContain('window.adUnit=1')
+        ->and(contentPolicy($before))->not->toContain('https://ads.example.net')
+        ->and([$website->kind, $website->host, $website->state])->toBe(['script', 'ads.example.net', PluginWebsite::WAITING])
+        ->and([$script->script, $script->state])->toBe(['window.adUnit=1', PluginScript::WAITING]);
+
+    app(AllowPluginWebsite::class)->execute(new AllowPluginWebsiteInput('adplacr', 'script', 'ads.example.net', (string) $this->admin->id));
+    app(ApprovePluginScript::class)->execute(new ApprovePluginScriptInput((string) $script->id, (string) $this->admin->id));
+    $after = openPage($path)->assertOk();
+
+    expect($after->getContent())->toContain('window.adUnit=1')
+        ->and(contentPolicy($after))->toContain('https://ads.example.net')
+        ->toContain("'sha256-".base64_encode(hash('sha256', 'window.adUnit=1', true))."'");
 });
 
 it('puts several ads in their places in one article', function (): void {

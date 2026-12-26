@@ -86,10 +86,8 @@ final class Declaration
             self::setting($p.'heading_nth', 'number', $of.'which heading', 'Used by the heading locations: 1 means the first heading of that level.', [
                 'default' => 1, 'min' => 1, 'max' => 50,
             ]),
-            self::setting($p.'code', 'textarea', $of.'ad code', 'The code from your ad network. Scripts that load from a web address and iframes work; scripts written inline in the code are removed by Teme.', [
-                'default' => '',
-            ]),
-            self::setting($p.'mobile_code', 'textarea', $of.'mobile ad code', 'Optional. Shown instead of the ad code on screens under the mobile breakpoint.', ['default' => '']),
+            self::code($p.'code', $of.'ad code', 'The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.'),
+            self::code($p.'mobile_code', $of.'mobile ad code', 'Optional. Shown instead of the ad code on screens under the mobile breakpoint.'),
             self::setting($p.'alignment', 'select', $of.'alignment', 'Where the ad sits in the column. "None" leaves the ad code as it is.', [
                 'default' => 'none', 'options' => ['none' => 'None', 'left' => 'Left', 'center' => 'Center', 'right' => 'Right'],
             ]),
@@ -112,8 +110,8 @@ final class Declaration
             self::setting($p.'end', 'text', $of.'end', 'Do not show after this date and time, in the site\'s time zone. Leave empty to never end.', [
                 'default' => '', 'example' => '2026-12-31 23:59',
             ]),
-            self::setting($p.'code_b', 'textarea', $of.'version B ad code', 'Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.', ['default' => '']),
-            self::setting($p.'mobile_code_b', 'textarea', $of.'version B mobile ad code', 'Optional mobile code for version B.', ['default' => '']),
+            self::code($p.'code_b', $of.'version B ad code', 'Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.'),
+            self::code($p.'mobile_code_b', $of.'version B mobile ad code', 'Optional mobile code for version B.'),
             self::setting($p.'weight_a', 'number', $of.'version A weight', 'How often version A is chosen. 3 and 1 means 75% and 25%.', [
                 'default' => 1, 'min' => 1, 'max' => 100,
             ]),
@@ -121,6 +119,17 @@ final class Declaration
                 'default' => 1, 'min' => 1, 'max' => 100,
             ]),
         ];
+    }
+
+    /**
+     * A box for ad code. `scripts` makes Teme draw its own controls under it, where a person who may change
+     * site code allows the websites the ad loads from and approves its inline scripts.
+     *
+     * @return array<string, mixed>
+     */
+    private static function code(string $key, string $label, string $description): array
+    {
+        return self::setting($key, 'code', $label, $description, ['default' => '', 'scripts' => true]);
     }
 
     /**

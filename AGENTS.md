@@ -37,9 +37,9 @@ Formatting and static analysis, with the site's own tools:
 ..\..\..\vendor\bin\phpstan.bat analyse src --level=6 -a ..\..\..\vendor\autoload.php
 ```
 
-## Teme 1.0.0
+## Teme versions
 
-The plugin asks for Teme `^1.0` and the tests set `teme.version` to `1.0.0`. A plugin with `schedules` is enabled with `php artisan teme:plugins:enable krafty-sprouts/adplacr --agree --as=<administrator email>`, and `JobContext` has `personId()`. On the shared dev site, `TEME_VERSION=1.0.0` must be set in its `.env`. Where the work stopped and what to build next is in `REPORT.md` ("Where I stopped").
+The plugin asks for Teme `^1.11`, which Teme 4.0.0 accepts too; the feature tests set `teme.version` to `4.0.0`. A plugin with `schedules` is enabled with `php artisan teme:plugins:enable krafty-sprouts/adplacr --agree --as=<administrator email>`. Where the work stopped and what to build next is in `REPORT.md` ("Where I stopped").
 
 ## Read first
 

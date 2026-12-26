@@ -19,7 +19,7 @@ Everything below this section was written against Teme 0.8.0-alpha.1 and is kept
 | F-05 relative plugin path | Fixed (changelog): paths resolve against the project and a skipped plugin says why. The page still shows `../my-plugin` without stating the rule. |
 | F-06 forgetting a plugin | Partly: the changelog has "Forget a plugin whose code is gone"; the handbook does not say whether it covers a renamed package. |
 | F-07 stub pages, route and job keys, migrations | Fixed: public routes, jobs and tables pages are full, and the route keys are in the manifest reference. |
-| F-08 inline scripts | Partly: an administrator can approve inline scripts (`InlineScripts`, `scripts: true`), but the page says the approval control is not drawn on the form yet. |
+| F-08 inline scripts | Fixed: Teme draws the approval control under a `code` setting with `scripts: true`, and since 1.11.0 a box for the websites an ad loads from. The plugin uses both (D-17). |
 | F-09 translating manifest strings | Fixed: manifest words translate from the plugin's `lang/<locale>.json`. |
 | F-10 cache purge | Fixed in the handbook ("needs no `notify()`"). |
 | F-11 admin pages, repeaters | Socket exists: `contributes.area` with figures, chart and table blocks; repeater settings. Some panels are "still to come". |

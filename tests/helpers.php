@@ -9,7 +9,7 @@ use Teme\Contracts\Insertions\ArticleFacts;
 
 /**
  * Test helpers, loaded by tests/bootstrap.php. They live here, not in a Pest.php, because Pest reads
- * the Pest.php of the site it runs from (teme-dev), never one in a plugin (FINDINGS F-12).
+ * the Pest.php of the site it runs from (balafama), never one in a plugin (FINDINGS F-12).
  */
 
 /**

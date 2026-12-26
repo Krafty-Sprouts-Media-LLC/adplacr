@@ -14,15 +14,21 @@ Ad Placr places an administrator's ad code inside published articles: after a pa
 
 ## Run the tests
 
+> **Where tests run:** only from balafama's own code (the Teme site this folder sits in), never from another Teme copy. Read *balafama is the only place to test* in the workshop's AGENTS.md first. One test run at a time.
 
-> **Where tests run:** only from balafama's own code (`C:\Users\kings\Herd\balafama`), never from another Teme copy. There is no `teme-dev` and no Docker on this PC. Read *balafama is the only place to test* in the workshop's AGENTS.md first.
-> Copy balafama's `phpunit.xml` into this folder as `phpunit.local.xml` (git-ignored) and set its forced values to `DB_PORT` `5432`, `DB_DATABASE` this plugin's own `adplacr_test` and `REDIS_PORT` `6379`, then give that file to `--configuration`. Check `bootstrap/cache/config.php` doesn't exist before every run.
+Once, make the plugin's own test database in FlyEnv's PostgreSQL:
 
-From this folder (Teme is balafama, `..\..\..\`; the database is FlyEnv's PostgreSQL, see the note above):
+```powershell
+& "C:\Program Files\FlyEnv-Data\app\postgresql-18.7\pgsql\bin\psql.exe" -h 127.0.0.1 -U root -d postgres -c "CREATE DATABASE adplacr_test OWNER teme ENCODING 'UTF8' TEMPLATE template0 LC_COLLATE 'C' LC_CTYPE 'C'"
+```
+
+Then, from this folder:
 
 ```powershell
 powershell -File dev\test.ps1
 ```
+
+The script stops, running nothing, if balafama's configuration is cached or Laravel would use any database but `adplacr_test`. `phpunit.xml` forces the same database. Arguments go on to Pest, such as `--testsuite=Unit` or `--filter=Name`.
 
 Formatting and static analysis, with the site's own tools:
 

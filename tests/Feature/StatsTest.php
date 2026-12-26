@@ -198,6 +198,13 @@ it('prunes counts older than the retention window and keeps the rest', function 
         {
             return '1';
         }
+
+        public function summary(string $message): void {}
+
+        public function permissions(): array
+        {
+            return [];
+        }
     });
 
     expect(DB::table('adplacr_daily')->orderBy('day')->pluck('impressions')->map(fn ($n): int => (int) $n)->all())->toBe([7, 6]);

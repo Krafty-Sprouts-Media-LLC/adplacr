@@ -40,25 +40,11 @@ Re-run on 2026-11-22 against Teme 1.0.0: all 91 pass. Two 1.0 changes needed tes
 
 PHPStan level 6 on `src`: no errors. Pint (Teme's own config): applied. The manifest's settings are generated and a test fails if the file is out of date.
 
-## Try it on the teme-dev site
+## Try it
 
-The site is at `C:\Users\kings\Downloads\Projects\teme-plugins\teme-dev` and loads this folder. **Right now the plugin shows "Can't be used" there**: the plugin asks for Teme `^1.0`, and that site's `.env` (shared with the other plugins' sessions, so I left it) still says `TEME_VERSION=0.8.0-alpha.1`. To use it, in teme-dev set `TEME_VERSION=1.0.0` (the handbook's setup page says to, for a copy that is not a tagged release), then:
+The plugin runs on balafama, the Teme site this folder sits in; the first build's `teme-dev` site and its Docker stack are gone. The workshop's AGENTS.md says how to load and enable a plugin there, and this plugin's `AGENTS.md` how to run the tests.
 
-```powershell
-php artisan teme:plugins:disable krafty-sprouts/adplacr
-php artisan teme:plugins:enable krafty-sprouts/adplacr --agree --as=admin@example.test
-```
-
-Run those in `teme-dev`. The `--as` administrator (created by `php dev/reset-test-admin.php` below) is who the daily statistics job runs as. The plugin's saved settings and statistics are kept.
-
-1. Start the database stack (it uses other ports than Teme's own compose file; see D-02):
-   ```powershell
-   docker compose -f dev/docker-compose.yml up -d
-   ```
-2. Serve the site: `powershell -File dev\serve.ps1`, then open http://127.0.0.1:8099/.
-3. Sign in at `/admin/login`. For a test administrator with a fresh throwaway password, run `php dev/reset-test-admin.php` and use what it prints.
-4. Open **Settings › Plugin settings › Ad Placr**, set an ad to Active, paste some code, save, and open `/probe-article/` (a six-paragraph demo article).
-5. Run the tests: `powershell -File dev\test.ps1`.
+Open **Settings › Plugin settings › Ad Placr**, set an ad to Active, paste some code, save, and open an article.
 
 ## Outside this folder (all in teme-dev or Docker; nothing was pushed anywhere)
 

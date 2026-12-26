@@ -92,4 +92,4 @@ Still not possible on 1.0.0: a shortcode or block (no plugin cards), a logged-in
 
 **Open checks:** the Tools link in the admin, the 2 KB body limit and the throttle, A/B choice and alignment in a browser, anything outside Windows.
 
-**Housekeeping for whoever continues:** this folder is pushed to the private repo `Krafty-Sprouts-Media-LLC/teme-adplacr` on `main`. Push only to that remote, and only when the owner asks. `AGENTS.md` has the commands. The memory note `adplacr-plugin-state` points here.
+**Housekeeping for whoever continues:** this folder is pushed to the public repo `Krafty-Sprouts-Media-LLC/adplacr` on `main`. Push only to that remote, and only when the owner asks. `AGENTS.md` has the commands. The memory note `adplacr-plugin-state` points here.

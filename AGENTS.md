@@ -14,18 +14,21 @@ Ad Placr places an administrator's ad code inside published articles: after a pa
 
 ## Run the tests
 
-From this folder (the Teme dev site is `..\teme-dev`, its database stack is `dev/docker-compose.yml`):
+
+> **Where tests run:** only from balafama's own code (`C:\Users\kings\Herd\balafama`), never from another Teme copy. There is no `teme-dev` and no Docker on this PC. Read *balafama is the only place to test* in the workshop's AGENTS.md first.
+> Copy balafama's `phpunit.xml` into this folder as `phpunit.local.xml` (git-ignored) and set its forced values to `DB_PORT` `5432`, `DB_DATABASE` this plugin's own `adplacr_test` and `REDIS_PORT` `6379`, then give that file to `--configuration`. Check `bootstrap/cache/config.php` doesn't exist before every run.
+
+From this folder (Teme is balafama, `..\..\..\`; the database is FlyEnv's PostgreSQL, see the note above):
 
 ```powershell
-docker compose -f dev/docker-compose.yml up -d
 powershell -File dev\test.ps1
 ```
 
 Formatting and static analysis, with the site's own tools:
 
 ```powershell
-..\teme-dev\vendor\bin\pint.bat --config ..\teme-dev\pint.json src tests build database
-..\teme-dev\vendor\bin\phpstan.bat analyse src --level=6 -a ..\teme-dev\vendor\autoload.php
+..\..\..\vendor\bin\pint.bat --config ..\..\..\pint.json src tests build database
+..\..\..\vendor\bin\phpstan.bat analyse src --level=6 -a ..\..\..\vendor\autoload.php
 ```
 
 ## Teme 1.0.0
@@ -36,7 +39,7 @@ The plugin asks for Teme `^1.0` and the tests set `teme.version` to `1.0.0`. A p
 
 - `REPORT.md`, "Where I stopped".
 
-- [Your first plugin](../teme-dev/docs/guides/developers/start/first-plugin.md) and [Hooks](../teme-dev/docs/guides/developers/concepts/hooks.md) in the Teme handbook.
+- [Your first plugin](../../../docs/guides/developers/start/first-plugin.md) and [Hooks](../../../docs/guides/developers/concepts/hooks.md) in the Teme handbook.
 - `DECISIONS.md` for why things are as they are, `FINDINGS.md` for where Teme's handbook or sockets fell short.
 
 ## Rules this package keeps

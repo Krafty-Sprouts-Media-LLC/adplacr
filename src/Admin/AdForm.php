@@ -13,6 +13,22 @@ final class AdForm
 {
     private const array SIZES = ['any' => 'Fits any space', '300x250' => '300x250', '300x600' => '300x600', '336x280' => '336x280', '160x600' => '160x600', '320x50' => '320x50', '320x100' => '320x100', '728x90' => '728x90', '970x90' => '970x90', '970x250' => '970x250'];
 
+    /** What the question mark beside a field opens, by the field's key: at most 600 characters each. */
+    private const array HELP = [
+        'size' => "The size your ad network gave the ad, width by height.\nIt doesn’t resize the ad. When you add an Ad card to one of your theme’s spaces, the ads that fit it are listed first.",
+        'own_mobile' => "Tick it when your ad network gave you a second code for phones. Phones then get that code, and everyone else gets the first.\nLeave it off when one code is for every screen, as most are now.",
+        'try_versions' => "Use it to compare two or more ads in the same place, such as a red banner and a blue one. Each time a page is drawn, one of them is picked, and Statistics counts each on its own.\nLeave it off for an ordinary ad.",
+        'area' => "Inside articles: placed for you in every article, such as after paragraph 3. Right for most ads.\nTheme ad space, or by hand: only where you add an Ad card yourself.\nBetween articles in lists: on the front page, categories and other lists.\nStuck to the screen: a bar or side ad that stays in view.\nWhole site: the top or bottom of every page, or code for the page’s head.",
+        'spot_article' => "After or before says which side of the paragraph the ad goes on. With paragraph 3, Before puts it between 2 and 3, and After puts it between 3 and 4.\nEvery few paragraphs repeats the ad down the article.\nNear the end is just before the last paragraph, in articles of three paragraphs or more.",
+        'spot_page' => 'In the page’s head is for code nobody sees, such as a site check or an ad network’s automatic ads. The other spots show the ad on the page.',
+        'count_from' => "The start: 3 is the third paragraph from the top. Leave it here for most ads.\nThe end: 3 is the third paragraph from the bottom. Use it to keep an ad close to the end of articles of any length.",
+        'min_length' => "Short lines, such as a one-line introduction, count as paragraphs too. With 80 here, a paragraph of fewer than 80 characters isn’t counted, so the ad lands after a real one.\nUse 1 to skip only blank lines.",
+        'heading_level' => '2 is the usual heading inside an article, and 3 is a smaller one under it. The article’s own title isn’t counted.',
+        'limit' => "Tick it to choose by content type, language, category, tag or address. What you fill in works together: with a category and a language, an article needs both.\nIn one box, any of the ones you choose is enough. A Never box always wins.",
+        'only_paths' => "The part of the address after your site’s name. /reviews/ matches every address with /reviews/ in it. Capital letters make no difference.",
+        'devices' => 'The width of the screen decides which one a visitor has. You can change the widths in Ad Placr’s Settings.',
+    ];
+
     /** @return list<array<string, mixed>> */
     public static function sections(): array
     {
@@ -74,7 +90,7 @@ final class AdForm
     /** @return array<string, mixed> */
     private static function area(): array
     {
-        return self::field('area', 'select', 'Place', null, [
+        return self::field('area', 'select', 'Place', 'With “Theme ad space, or by hand”, the ad shows only after you add an Ad card for it: in Structure › Regions for a theme space, or in the editor for one article.', [
             'options' => ['article' => 'Inside articles', 'hand' => 'Theme ad space, or by hand', 'lists' => 'Between articles in lists', 'fixed' => 'Stuck to the screen', 'page' => 'Whole site'],
             'default' => 'article',
             'layout' => ['look' => 'pictures', 'pictures' => ['article' => 'art/places/article.svg', 'hand' => 'art/places/hand.svg', 'lists' => 'art/places/lists.svg', 'fixed' => 'art/places/fixed.svg', 'page' => 'art/places/page.svg']],
@@ -174,6 +190,10 @@ final class AdForm
      */
     private static function field(string $key, string $type, string $label, ?string $description = null, array $more = []): array
     {
+        if (isset(self::HELP[$key])) {
+            $more['layout'] = ($more['layout'] ?? []) + ['help' => self::HELP[$key]];
+        }
+
         return ['key' => $key, 'type' => $type, 'label' => $label] + ($description === null ? [] : ['description' => $description]) + $more;
     }
 

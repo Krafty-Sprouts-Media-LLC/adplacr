@@ -113,7 +113,6 @@ export default function PlaceSketch({ values }) {
     return h('div', { style: { display: 'grid', gap: 12 }, 'data-test': 'adplacr-sketch' },
         h('div', { 'aria-hidden': true, className: 'bg-surface', style: { position: 'relative', display: 'grid', gap: 6, padding: 10, border: '1px solid var(--line)', borderRadius: 8 } }, rows(values)),
         n > (ROOM[spot] || n) && say(`Not to scale: ${n} is further along than this sketch has room for.`),
-        area === 'hand' && say('In a theme space: open Structure › Regions, add an Ad card and choose this ad. In one article: add an Ad card where you want it in the editor.'),
         twin && h('p', { className: 'bg-warn-soft text-warn-ink text-small', style: { padding: '8px 12px', borderRadius: 8 }, role: 'status' },
             h('b', null, twin.name),
             area === 'fixed' ? ' is already at this edge, and only one of them can show.' : ' is already in this place, so both will show. To try one against the other, make them versions of one ad.'),

@@ -2,6 +2,11 @@
 
 Each version's changes, newest first.
 
+## 0.3.4 — 2026-12-27
+
+- The form says, right at **Place**, that an ad for a theme’s ad space shows only after you add its card. It was in small text under the sketch.
+- **A question mark beside the boxes that are hard to guess,** such as Place, Spot, Counted from, Skip paragraphs shorter than and Try other versions, opens an explanation.
+
 ## 0.3.3 — 2026-12-27
 
 - **Long articles:** a paragraph, heading, picture or other block can be any number up to 10,000. It stopped at 100 for paragraphs and 50 for the rest.

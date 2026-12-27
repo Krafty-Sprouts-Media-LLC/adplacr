@@ -33,7 +33,8 @@ it('counts each kind of spot by its own number, held inside its limits', functio
         ->and(ad(['spot_article' => 'before_b'] + $all)->number)->toBe(5)
         ->and(ad(['area' => 'lists', 'spot_lists' => 'after_i'] + $all)->number)->toBe(6)
         ->and(ad(['area' => 'lists', 'spot_lists' => 'every_i'] + $all)->number)->toBe(4)
-        ->and(ad(['paragraph' => 5000])->number)->toBe(100);
+        ->and(ad(['paragraph' => 136])->number)->toBe(136)
+        ->and(ad(['paragraph' => 1_000_000])->number)->toBe(Ad::FURTHEST);
 });
 
 it('shows on every device when none it knows is chosen', function (): void {

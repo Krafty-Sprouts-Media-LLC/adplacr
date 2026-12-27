@@ -32,10 +32,14 @@ function spotOf(v) {
 const line = (key, height, width, dark) => h('div', { key, className: dark ? 'bg-ink-3' : 'bg-surface-4', style: { height, width, borderRadius: 3 } });
 const ad = (key, style, words = 'Ad') => h('div', { key, className: 'bg-accent-soft text-on-accent-soft text-caption', style: { padding: '5px 0', textAlign: 'center', borderRadius: 4, border: '1px solid var(--accent)', fontWeight: 600, ...style } }, words);
 
+/** The furthest spot of each kind the sketch has room for; an ad beyond it is drawn at the last one. */
+const ROOM = { after_p: 9, before_p: 9, every_p: 7, before_h: 2, after_h: 2, before_b: 3, after_b: 3, after_i: 7, every_i: 7 };
+
 const BLOCKS = { image: 'Picture', gallery: 'Gallery', video: 'Video', list: 'List', table: 'Table', quote: 'Quote' };
 
 function rows(v) {
-    const { area, spot, n, most, fromEnd } = read(v);
+    const { area, spot, n: asked, most, fromEnd } = read(v);
+    const n = Math.min(asked, ROOM[spot] || asked);
     const out = [];
     let key = 0;
     const put = (draw, ...rest) => out.push(draw('k' + key++, ...rest));
@@ -52,12 +56,12 @@ function rows(v) {
     edge();
 
     if (area === 'lists') {
-        for (let i = 1, drawn = 0; i <= Math.max(6, Math.min(n + 1, 9)); i++) {
+        for (let i = 1, drawn = 0; i <= Math.max(6, n + 1); i++) {
             put(line, 24, '100%');
             if ((spot === 'after_i' && i === n) || (spot === 'every_i' && i % n === 0 && drawn++ < most)) put(ad);
         }
     } else {
-        const total = Math.max(8, Math.min(n + 1, 12));
+        const total = Math.max(8, n + 1);
         const at = fromEnd ? total - n + 1 : n;
         const rail = spot === 'rail_left' || spot === 'rail_right';
 
@@ -98,7 +102,7 @@ const say = (words) => h('p', { className: 'text-small text-ink-2' }, words);
 
 export default function PlaceSketch({ values }) {
     const { props } = usePluginPage();
-    const { area, spot } = read(values);
+    const { area, spot, n } = read(values);
     const name = String(values.name || '').trim().toLowerCase();
     const twin = area === 'hand' || spot === 'head' ? undefined : (props.ads || []).find((one) => one.live && one.name.toLowerCase() !== name && spotOf(one.data) === spotOf(values));
 
@@ -108,6 +112,7 @@ export default function PlaceSketch({ values }) {
 
     return h('div', { style: { display: 'grid', gap: 12 }, 'data-test': 'adplacr-sketch' },
         h('div', { 'aria-hidden': true, className: 'bg-surface', style: { position: 'relative', display: 'grid', gap: 6, padding: 10, border: '1px solid var(--line)', borderRadius: 8 } }, rows(values)),
+        n > (ROOM[spot] || n) && say(`Not to scale: ${n} is further along than this sketch has room for.`),
         area === 'hand' && say('In a theme space: open Structure › Regions, add an Ad card and choose this ad. In one article: add an Ad card where you want it in the editor.'),
         twin && h('p', { className: 'bg-warn-soft text-warn-ink text-small', style: { padding: '8px 12px', borderRadius: 8 }, role: 'status' },
             h('b', null, twin.name),

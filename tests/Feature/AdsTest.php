@@ -60,6 +60,18 @@ it('draws an ad after its paragraph, and stops when it is turned off', function 
     expect(html($this, '/a-story/'))->not->toContain('AD-ONE');
 });
 
+it('reaches a paragraph far down a long article, from either end', function (): void {
+    $this->ads->enable();
+    saveAd($this->ads, 'Far down', ['paragraph' => 136, 'code' => 'FAR-DOWN']);
+    saveAd($this->ads, 'Third from last', ['paragraph' => 3, 'count_from' => 'end', 'code' => 'NEAR-LAST']);
+    $this->publish('Long', options: ['body' => array_map(fn (int $n): string => "Paragraph number {$n}.", range(1, 140))]);
+    $page = html($this, '/long/');
+    $at = fn (string $words): int => (int) strpos($page, $words);
+
+    expect($at('FAR-DOWN'))->toBeGreaterThan($at('Paragraph number 136.'))->toBeLessThan($at('Paragraph number 137.'))
+        ->and($at('NEAR-LAST'))->toBeGreaterThan($at('Paragraph number 138.'))->toBeLessThan($at('Paragraph number 139.'));
+});
+
 it('draws nothing before an ad\'s start or after its end', function (): void {
     $this->ads->enable();
     saveAd($this->ads, 'Later', ['start' => now()->addDay()->format('Y-m-d\TH:i'), 'code' => 'LATER']);

@@ -4,7 +4,7 @@
     "code": "adplacr",
     "label": "Ad Placr",
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
-    "version": "0.3.2",
+    "version": "0.3.3",
     "requires": {
         "teme": "^1.38"
     },
@@ -1780,7 +1780,7 @@
                                     "label": "Which one",
                                     "description": "1 is the first of its kind.",
                                     "min": 1,
-                                    "max": 50,
+                                    "max": 10000,
                                     "default": 1,
                                     "visibleWhen": {
                                         "area": "article",
@@ -1799,7 +1799,7 @@
                                     "label": "Which heading",
                                     "description": "1 is the first of that level.",
                                     "min": 1,
-                                    "max": 50,
+                                    "max": 10000,
                                     "default": 1,
                                     "visibleWhen": {
                                         "area": "article",
@@ -1834,8 +1834,9 @@
                                     "key": "paragraph",
                                     "type": "number",
                                     "label": "Paragraph number",
+                                    "description": "An article with fewer paragraphs shows no ad.",
                                     "min": 1,
-                                    "max": 100,
+                                    "max": 10000,
                                     "default": 2,
                                     "visibleWhen": {
                                         "area": "article",
@@ -1852,6 +1853,7 @@
                                     "key": "count_from",
                                     "type": "select",
                                     "label": "Counted from",
+                                    "description": "From the end, 1 is the last paragraph, however long the article is.",
                                     "options": {
                                         "start": "The start",
                                         "end": "The end"
@@ -1873,7 +1875,7 @@
                                     "type": "number",
                                     "label": "Paragraphs between ads",
                                     "min": 1,
-                                    "max": 50,
+                                    "max": 10000,
                                     "default": 4,
                                     "visibleWhen": {
                                         "area": "article",

@@ -2,6 +2,12 @@
 
 Each version's changes, newest first.
 
+## 0.3.3 (unreleased)
+
+- **Long articles:** a paragraph, heading, picture or other block can be any number up to 10,000. It stopped at 100 for paragraphs and 50 for the rest.
+- The sketch always shows the ad, also when its spot is further along than the sketch has room for.
+- The form says what **Counted from** does.
+
 ## 0.3.2 — 2026-12-27
 
 - **The Ads list says on or off once,** with the switch. The Status column is gone; an ad that has ended, hasn't started or has no code yet says so beside its place.

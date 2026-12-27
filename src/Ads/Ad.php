@@ -25,6 +25,9 @@ final readonly class Ad
 
     public const int MOST_VERSIONS = 8;
 
+    /** The furthest paragraph, heading or block an ad may name. Teme has no limit; this only stops a slip of the keys. */
+    public const int FURTHEST = 10000;
+
     /**
      * @param  list<Version>  $versions  at least one
      * @param  list<string>  $devices  at least one of DEVICES
@@ -143,10 +146,10 @@ final readonly class Ad
     private static function numberFor(string $spot, array $data): int
     {
         return match ($spot) {
-            'after_p', 'before_p' => Read::number($data, 'paragraph', 2, 1, 100),
-            'every_p' => Read::number($data, 'paragraph_step', 4, 1, 50),
-            'before_h', 'after_h' => Read::number($data, 'heading_nth', 1, 1, 50),
-            'before_b', 'after_b' => Read::number($data, 'block_nth', 1, 1, 50),
+            'after_p', 'before_p' => Read::number($data, 'paragraph', 2, 1, self::FURTHEST),
+            'every_p' => Read::number($data, 'paragraph_step', 4, 1, self::FURTHEST),
+            'before_h', 'after_h' => Read::number($data, 'heading_nth', 1, 1, self::FURTHEST),
+            'before_b', 'after_b' => Read::number($data, 'block_nth', 1, 1, self::FURTHEST),
             'after_i' => Read::number($data, 'item', 4, 1, 100),
             'every_i' => Read::number($data, 'item_step', 5, 1, 50),
             default => 1,

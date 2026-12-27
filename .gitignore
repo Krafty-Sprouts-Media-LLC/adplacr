@@ -4,3 +4,10 @@
 .DS_Store
 Thumbs.db
 .phpunit.cache/
+
+# Working notes, kept on the computer that builds the plugin
+/AGENTS.md
+/DECISIONS.md
+/FEATURES.md
+/FINDINGS.md
+/REPORT.md

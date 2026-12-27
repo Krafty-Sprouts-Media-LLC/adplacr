@@ -1,7 +1,7 @@
 # Runs the plugin's tests with balafama's own Pest, against the database adplacr_test, never the site's.
 #   powershell -File dev\test.ps1                 all tests
 #   powershell -File dev\test.ps1 --filter=Name    one test
-# Needs FlyEnv's PostgreSQL running, and the database made once (see AGENTS.md).
+# Needs FlyEnv's PostgreSQL running, and an empty database called adplacr_test, owned by teme.
 $database = 'adplacr_test'
 $plugin = Split-Path -Parent $PSScriptRoot
 $site = [IO.Path]::GetFullPath((Join-Path $plugin '..\..\..'))

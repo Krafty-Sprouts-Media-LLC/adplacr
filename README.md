@@ -72,7 +72,7 @@ The ads themselves come from your ad network, which may set cookies and collect 
 
 ## Coming from WordPress
 
-Ad Placr is also a WordPress plugin. This one is written for Teme and doesn't import its ads: copy each ad's code across. [FEATURES.md](FEATURES.md) compares the two, feature by feature.
+Ad Placr is also a WordPress plugin. This one is written for Teme and doesn't import its ads: copy each ad's code across.
 
 ## Support
 

@@ -4,7 +4,7 @@
     "code": "adplacr",
     "label": "Ad Placr",
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "requires": {
         "teme": "^1.38"
     },
@@ -1545,12 +1545,67 @@
                                     }
                                 },
                                 {
-                                    "key": "versions",
+                                    "key": "code",
+                                    "type": "code",
+                                    "label": "Ad code",
+                                    "scripts": true,
+                                    "layout": {
+                                        "above": [
+                                            {
+                                                "kind": "note",
+                                                "text": "Paste the code from your ad network, and save. Teme then lists the websites the ad loads from, for you to allow."
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "key": "own_mobile",
+                                    "type": "boolean",
+                                    "label": "Use different code on phones",
+                                    "default": false
+                                },
+                                {
+                                    "key": "mobile_code",
+                                    "type": "code",
+                                    "label": "Code for phones",
+                                    "scripts": true,
+                                    "visibleWhen": {
+                                        "own_mobile": true
+                                    }
+                                },
+                                {
+                                    "key": "try_versions",
+                                    "type": "boolean",
+                                    "label": "Try other versions of this ad",
+                                    "description": "Shows one version or another, to see which does better.",
+                                    "default": false
+                                },
+                                {
+                                    "key": "weight",
+                                    "type": "number",
+                                    "label": "Show the code above this often",
+                                    "description": "Next to the numbers of the other versions: 60 here and 40 there is six times in ten.",
+                                    "min": 1,
+                                    "max": 100,
+                                    "default": 50,
+                                    "visibleWhen": {
+                                        "try_versions": true
+                                    },
+                                    "layout": {
+                                        "look": "slider"
+                                    }
+                                },
+                                {
+                                    "key": "others",
                                     "type": "repeater",
-                                    "label": "Versions",
-                                    "description": "Add a second version to try one against the other. Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.",
-                                    "itemLabel": "Version",
+                                    "label": "Other versions",
+                                    "description": "Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.",
+                                    "visibleWhen": {
+                                        "try_versions": true
+                                    },
+                                    "itemLabel": "Other version",
                                     "minItems": 1,
+                                    "maxItems": 7,
                                     "default": [
                                         {
                                             "code": "",
@@ -1558,13 +1613,11 @@
                                             "weight": 50
                                         }
                                     ],
-                                    "maxItems": 8,
                                     "fields": [
                                         {
                                             "key": "code",
                                             "type": "code",
                                             "label": "Ad code",
-                                            "description": "The code from your ad network.",
                                             "scripts": true
                                         },
                                         {
@@ -1586,7 +1639,6 @@
                                             "key": "weight",
                                             "type": "number",
                                             "label": "Show it this often",
-                                            "description": "Counts only with two or more versions: 60 and 40 is six times in ten.",
                                             "min": 1,
                                             "max": 100,
                                             "default": 50,

@@ -85,7 +85,7 @@ final class OldSlots
 
     /**
      * @param  array<string, mixed>  $old
-     * @param  list<array<string, mixed>>  $versions
+     * @param  non-empty-list<array<string, mixed>>  $versions
      *
      * @return array<string, mixed>
      */
@@ -107,7 +107,7 @@ final class OldSlots
         $heading = Read::number($old, 'heading_nth', 1, 1, 50);
 
         return [
-            'size' => 'any', 'versions' => $versions, 'area' => 'article',
+            'size' => 'any', 'area' => 'article',
             'spot_article' => self::SPOTS[Read::text($old, 'position')] ?? 'after_p',
             'paragraph' => $paragraph, 'count_from' => 'start', 'paragraph_step' => min(50, $paragraph),
             'most' => Read::number($old, 'repeat_max', 3, 1, 10), 'min_length' => 0,
@@ -119,6 +119,7 @@ final class OldSlots
             'devices' => Read::list($old, 'devices') ?: ['desktop', 'tablet', 'mobile'],
             'alignment' => Read::oneOf($old, 'alignment', ['none', 'left', 'center', 'right']),
             'space_above' => 0, 'space_below' => 0,
+            ...$versions[0], 'try_versions' => count($versions) > 1, 'others' => array_slice($versions, 1),
         ];
     }
 

@@ -59,6 +59,13 @@ it('reads an ad of 0.2.0 as the new form stores it', function (): void {
     expect(array_keys($ads))->toBe([1, 3])
         ->and($ads[1]['name'])->toBe('Top')->and($ads[1]['live'])->toBeTrue()
         ->and($ads[1]['data'])->toMatchArray(['spot_article' => 'every_p', 'paragraph_step' => 3, 'most' => 4, 'limit' => true, 'types' => ['post'], 'only_categories' => ['abc'], 'only_tags' => ['t'], 'devices' => ['mobile']])
-        ->and($ads[1]['data']['versions'])->toBe([['code' => 'A', 'own_mobile' => false, 'mobile_code' => '', 'weight' => 3], ['code' => 'B', 'own_mobile' => true, 'mobile_code' => 'BM', 'weight' => 1]])
+        ->and($ads[1]['data'])->toMatchArray(['code' => 'A', 'own_mobile' => false, 'weight' => 3, 'try_versions' => true, 'others' => [['code' => 'B', 'own_mobile' => true, 'mobile_code' => 'BM', 'weight' => 1]]])
         ->and($ads[3])->toMatchArray(['name' => 'Ad 3', 'live' => false]);
+});
+
+it('asks how often to show a version only once other versions are tried', function (): void {
+    $fields = array_column(AdForm::sections()[0]['fields'], null, 'key');
+
+    expect($fields['weight']['visibleWhen'])->toBe(['try_versions' => true])->and($fields['others']['visibleWhen'])->toBe(['try_versions' => true])
+        ->and($fields['try_versions']['default'])->toBeFalse()->and($fields['code'])->not->toHaveKey('visibleWhen');
 });

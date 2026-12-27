@@ -2,6 +2,11 @@
 
 Each version's changes, newest first.
 
+## 0.3.1 (unreleased)
+
+- **An ad starts with one box for its code.** Other versions, and how often each shows, appear only when you tick **Try other versions of this ad**. Ads you already have keep their code and versions.
+- What to do with the ad code is said above its box, no longer under Teme's list of websites.
+
 ## 0.3.0 — 2026-12-27
 
 Ads have screens of their own, in place of one long page of settings. Needs Teme 4.3 or later.

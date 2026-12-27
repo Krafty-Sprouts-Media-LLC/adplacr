@@ -118,9 +118,10 @@ final readonly class Ad
     private static function versions(array $data): array
     {
         $versions = [];
-        $stored = is_array($data['versions'] ?? null) ? array_values($data['versions']) : [];
+        $others = ($data['try_versions'] ?? false) === true && is_array($data['others'] ?? null) ? array_values($data['others']) : [];
 
-        foreach (array_slice($stored, 0, self::MOST_VERSIONS) as $at => $item) {
+        // The ad's own code is version a; each other one keeps its letter, for its statistics.
+        foreach (array_slice([$data, ...$others], 0, self::MOST_VERSIONS) as $at => $item) {
             $item = is_array($item) ? $item : [];
             $code = Read::text($item, 'code');
             $mobile = ($item['own_mobile'] ?? false) === true ? Read::text($item, 'mobile_code') : '';

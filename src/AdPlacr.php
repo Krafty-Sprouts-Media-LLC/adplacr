@@ -113,7 +113,7 @@ final readonly class AdPlacr implements HasCards, HasPluginArea, HasPluginPages,
     public function pageProps(string $page, PageRequest $request): array
     {
         return $page !== 'place-sketch' ? [] : ['ads' => array_map(
-            static fn (object $ad): array => ['name' => $ad->name, 'live' => $ad->live, 'data' => array_diff_key($ad->data, ['versions' => 0, 'note' => 0])],
+            static fn (object $ad): array => ['name' => $ad->name, 'live' => $ad->live, 'data' => array_diff_key($ad->data, ['code' => 0, 'mobile_code' => 0, 'others' => 0, 'note' => 0])],
             array_slice(AdStore::all(), 0, 200),
         )];
     }

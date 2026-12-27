@@ -49,7 +49,7 @@ it('passes Teme\'s own check', function (): void {
 
 it('draws an ad after its paragraph, and stops when it is turned off', function (): void {
     $this->ads->enable();
-    $id = saveAd($this->ads, 'After two', ['versions' => [['code' => '<ins>AD-ONE</ins>', 'own_mobile' => false, 'weight' => 50]]]);
+    $id = saveAd($this->ads, 'After two', ['code' => '<ins>AD-ONE</ins>']);
     $this->publish('A story', options: ['body' => story()]);
 
     expect(html($this, '/a-story/'))->toMatch('#Paragraph number 2\.</p>\s*(<style>.*?</style>)?<div class="adplacr adplacr-ad-'.$id.'#s')->toContain('AD-ONE')->toContain('Advertisement');
@@ -61,9 +61,9 @@ it('draws an ad after its paragraph, and stops when it is turned off', function 
 
 it('draws nothing before an ad\'s start or after its end', function (): void {
     $this->ads->enable();
-    saveAd($this->ads, 'Later', ['start' => now()->addDay()->format('Y-m-d\TH:i'), 'versions' => [['code' => 'LATER', 'weight' => 50]]]);
-    saveAd($this->ads, 'Over', ['end' => now()->subDay()->format('Y-m-d\TH:i'), 'versions' => [['code' => 'OVER', 'weight' => 50]]]);
-    saveAd($this->ads, 'Now', ['start' => now()->subDay()->format('Y-m-d\TH:i'), 'end' => now()->addDay()->format('Y-m-d\TH:i'), 'versions' => [['code' => 'RIGHT-NOW', 'weight' => 50]]]);
+    saveAd($this->ads, 'Later', ['start' => now()->addDay()->format('Y-m-d\TH:i'), 'code' => 'LATER']);
+    saveAd($this->ads, 'Over', ['end' => now()->subDay()->format('Y-m-d\TH:i'), 'code' => 'OVER']);
+    saveAd($this->ads, 'Now', ['start' => now()->subDay()->format('Y-m-d\TH:i'), 'end' => now()->addDay()->format('Y-m-d\TH:i'), 'code' => 'RIGHT-NOW']);
     $this->publish('A story', options: ['body' => story()]);
 
     expect(html($this, '/a-story/'))->toContain('RIGHT-NOW')->not->toContain('LATER')->not->toContain('OVER');
@@ -71,9 +71,9 @@ it('draws nothing before an ad\'s start or after its end', function (): void {
 
 it('draws on the whole site, stuck to the screen and between articles in a list', function (): void {
     $this->ads->enable();
-    saveAd($this->ads, 'Top', ['area' => 'page', 'spot_page' => 'top', 'versions' => [['code' => 'TOP-AD', 'weight' => 50]]]);
-    saveAd($this->ads, 'Bar', ['area' => 'fixed', 'spot_fixed' => 'bar_bottom', 'versions' => [['code' => 'BAR-AD', 'weight' => 50]]]);
-    saveAd($this->ads, 'List', ['area' => 'lists', 'spot_lists' => 'after_i', 'item' => 1, 'lists' => ['latest'], 'versions' => [['code' => 'LIST-AD', 'weight' => 50]]]);
+    saveAd($this->ads, 'Top', ['area' => 'page', 'spot_page' => 'top', 'code' => 'TOP-AD']);
+    saveAd($this->ads, 'Bar', ['area' => 'fixed', 'spot_fixed' => 'bar_bottom', 'code' => 'BAR-AD']);
+    saveAd($this->ads, 'List', ['area' => 'lists', 'spot_lists' => 'after_i', 'item' => 1, 'lists' => ['latest'], 'code' => 'LIST-AD']);
     $this->publish('One');
     $this->publish('Two');
     $this->publish('Three');
@@ -84,7 +84,7 @@ it('draws on the whole site, stuck to the screen and between articles in a list'
 
 it('draws the ad its card names, in a theme\'s region and in one article, and remembers where', function (): void {
     $this->ads->enable();
-    $id = saveAd($this->ads, 'By hand', ['area' => 'hand', 'versions' => [['code' => 'HAND-AD', 'weight' => 50]]]);
+    $id = saveAd($this->ads, 'By hand', ['area' => 'hand', 'code' => 'HAND-AD']);
     $card = ['card' => 'adplacr:ad', 'values' => ['ad' => $id]];
     $this->publish('Carded', options: ['cards' => [$card]]);
     $this->publish('Plain');
@@ -112,6 +112,16 @@ it('keeps what a hidden box held when the place changes and changes back', funct
     expect($this->ads->area()->values('ad', $id))->toMatchArray(['area' => 'fixed', 'spot_fixed' => 'bar_top', 'paragraph' => 5, 'live' => true]);
 });
 
+it('still draws an ad saved by 0.3.0, and shows it in the new boxes', function (): void {
+    $this->ads->enable();
+    $id = saveAd($this->ads, 'Older');
+    DB::table('adplacr_ads')->where('id', $id)->update(['data' => json_encode(['area' => 'article', 'spot_article' => 'after_p', 'paragraph' => 1, 'versions' => [['code' => 'OLD-SHAPE', 'own_mobile' => false, 'weight' => 50]]])]);
+    $this->publish('A story', options: ['body' => story()]);
+
+    expect(html($this, '/a-story/'))->toContain('OLD-SHAPE')
+        ->and($this->ads->area()->values('ad', $id))->toMatchArray(['code' => 'OLD-SHAPE', 'try_versions' => false])->not->toHaveKey('versions');
+});
+
 it('refuses what can\'t work, in words', function (array $values, string $words): void {
     $this->ads->enable();
     saveAd($this->ads, 'Taken');
@@ -119,7 +129,7 @@ it('refuses what can\'t work, in words', function (array $values, string $words)
     expect(fn () => $this->ads->area()->save('ad', null, $values + ['name' => 'New', 'live' => true] + adData()))->toThrow($words);
 })->with([
     'a name in use' => [['name' => 'taken'], 'Another ad is called'],
-    'on without code' => [['versions' => [['code' => '', 'weight' => 50]]], 'Paste the ad code before'],
+    'on without code' => [['code' => ''], 'Paste the ad code before'],
     'an end before the start' => [['start' => '2027-02-01T10:00', 'end' => '2027-01-01T10:00'], 'ends before it starts'],
 ]);
 
@@ -153,7 +163,7 @@ it('lists ads with their place and state, finds them by name, and copies one tha
 
 it('asks for an ad\'s inline script and website to be approved, as the form shows', function (): void {
     $this->ads->enable();
-    saveAd($this->ads, 'Network', ['versions' => [['code' => '<script async src="https://ads.example.net/a.js"></script><script>window.adUnit=1</script><ins>K</ins>', 'weight' => 50]]]);
+    saveAd($this->ads, 'Network', ['code' => '<script async src="https://ads.example.net/a.js"></script><script>window.adUnit=1</script><ins>K</ins>']);
     $this->publish('A story', options: ['body' => story()]);
 
     expect(html($this, '/a-story/'))->toContain('ads.example.net/a.js')->not->toContain('window.adUnit=1')

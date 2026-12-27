@@ -8,7 +8,7 @@ use KraftySprouts\AdPlacr\Ads\Chooser;
 /** An ad of two versions with these weights. */
 function two(int $weightA, int $weightB): Ad
 {
-    return ad(['versions' => [['code' => 'A', 'weight' => $weightA], ['code' => 'B', 'weight' => $weightB]]]);
+    return ad(['code' => 'A', 'weight' => $weightA, 'try_versions' => true, 'others' => [['code' => 'B', 'weight' => $weightB]]]);
 }
 
 /**

@@ -26,7 +26,7 @@ it('leaves the label of a fixed ad to Teme, which draws one', function (): void 
 });
 
 it('draws the version the roll picks', function (): void {
-    $ads = [ad(['versions' => [['code' => 'VERSION-A', 'weight' => 1], ['code' => 'VERSION-B', 'weight' => 1]]])];
+    $ads = [ad(['code' => 'VERSION-A', 'weight' => 1, 'try_versions' => true, 'others' => [['code' => 'VERSION-B', 'weight' => 1]]])];
 
     expect(Placer::article($ads, new Look, article(), fn (int $max): int => 0)[0]->html)->toContain('VERSION-A')->toContain('data-version-id="a"')
         ->and(Placer::article($ads, new Look, article(), fn (int $max): int => 1)[0]->html)->toContain('VERSION-B')->toContain('data-version-id="b"');

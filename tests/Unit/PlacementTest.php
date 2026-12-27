@@ -58,7 +58,7 @@ it('draws under the title only on an article, and next to a region only when one
 });
 
 it('says where an ad goes, also before its code is pasted', function (): void {
-    expect(Placement::words(['area' => 'article', 'spot_article' => 'after_b', 'block' => 'image', 'block_nth' => 2, 'versions' => []]))->toBe('After picture 2')
+    expect(Placement::words(['area' => 'article', 'spot_article' => 'after_b', 'block' => 'image', 'block_nth' => 2, 'code' => '']))->toBe('After picture 2')
         ->and(Placement::words(['area' => 'moon']))->toBe('No place chosen');
 });
 

@@ -16,7 +16,7 @@ function drawn(array $over = [], Look $look = new Look): string
 }
 
 it('puts the code in a wrapper that names the ad and version, exactly as written, with no style it doesn\'t need', function (): void {
-    expect(drawn(['versions' => [['code' => '<ins class="x" data-y="1"></ins>']]]))
+    expect(drawn(['code' => '<ins class="x" data-y="1"></ins>']))
         ->toBe('<div class="adplacr adplacr-ad-1 adplacr-pos-after_p" data-ad-id="1" data-version-id="a"><div class="adplacr__slot adplacr__slot--all"><ins class="x" data-y="1"></ins></div></div>');
 });
 
@@ -25,7 +25,7 @@ it('uses no id, since an ad every few paragraphs is on the page several times', 
 });
 
 it('switches to the code for phones with CSS', function (): void {
-    expect(drawn(['versions' => [['code' => 'DESK', 'own_mobile' => true, 'mobile_code' => 'MOB']]]))
+    expect(drawn(['code' => 'DESK', 'own_mobile' => true, 'mobile_code' => 'MOB']))
         ->toContain('adplacr__slot--universal">DESK<')->toContain('adplacr__slot--mobile">MOB<')
         ->toContain('@media (max-width:782px){.adplacr-ad-1 .adplacr__slot--universal{display:none!important}')
         ->toContain('@media (min-width:783px){.adplacr-ad-1 .adplacr__slot--mobile{display:none!important}');
@@ -45,7 +45,7 @@ it('adds the label, escaped, the alignment and the space around', function (): v
 });
 
 it('gives code for the head as it is, with nothing around it', function (): void {
-    expect(drawn(['area' => 'page', 'spot_page' => 'head', 'versions' => [['code' => '<meta name="x" content="y">']]], new Look(label: 'Ad', counting: true)))->toBe('<meta name="x" content="y">');
+    expect(drawn(['area' => 'page', 'spot_page' => 'head', 'code' => '<meta name="x" content="y">'], new Look(label: 'Ad', counting: true)))->toBe('<meta name="x" content="y">');
 });
 
 it('brings the counting script only while counting is on', function (): void {

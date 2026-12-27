@@ -410,17 +410,18 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
         return $groups;
     }
 
-    /** How each version did over 30 days, for an ad with more than one. */
+    /** How each version did over 30 days, for an ad that tries others. */
     private static function versionsLine(object $ad): string
     {
-        if (count(is_array($ad->data['versions'] ?? null) ? $ad->data['versions'] : []) < 2) {
+        if (($ad->data['try_versions'] ?? false) !== true) {
             return '';
         }
 
         $lines = [];
 
         foreach (Counter::byVersion($ad->id, gmdate('Y-m-d', time() - 29 * 86400), gmdate('Y-m-d')) as $letter => $count) {
-            $lines[] = 'version '.strtoupper($letter).' '.self::percent($count['views'], $count['clicks']).' of '.number_format($count['views']);
+            $name = $letter === 'a' ? 'its own code' : 'other version '.(ord($letter) - ord('a'));
+            $lines[] = $name.' '.self::percent($count['views'], $count['clicks']).' of '.number_format($count['views']);
         }
 
         return $lines === [] ? '' : 'Clicked, last 30 days: '.implode(', ', $lines);

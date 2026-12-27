@@ -79,7 +79,7 @@ final class Placement
     public static function words(array $data): string
     {
         // Any code will do: the words are about the place, also for an ad whose code isn't pasted yet.
-        $ad = Ad::from(0, '', ['versions' => [['code' => '-']]] + $data);
+        $ad = Ad::from(0, '', ['code' => '-'] + $data);
 
         if ($ad === null) {
             return 'No place chosen';

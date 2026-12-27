@@ -40,18 +40,34 @@ final class AdForm
     /** @return list<array<string, mixed>> */
     private static function code(): array
     {
+        $trying = ['try_versions' => true];
+
         return [
             self::field('name', 'text', 'Name', 'Only you see this.', ['required' => true, 'maxLength' => 120, 'layout' => ['width' => 'half']]),
             self::field('size', 'select', 'Size', 'Helps you pick an ad that fits one of your theme’s spaces.', ['options' => self::SIZES, 'default' => 'any', 'layout' => ['width' => 'half']]),
-            self::field('versions', 'repeater', 'Versions', 'Add a second version to try one against the other. Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.', [
-                'itemLabel' => 'Version', 'minItems' => 1, 'default' => [['code' => '', 'own_mobile' => false, 'weight' => 50]], 'maxItems' => Ad::MOST_VERSIONS,
-                'fields' => [
-                    self::field('code', 'code', 'Ad code', 'The code from your ad network.', ['scripts' => true]),
-                    self::field('own_mobile', 'boolean', 'Use different code on phones', null, ['default' => false]),
-                    self::field('mobile_code', 'code', 'Code for phones', null, ['scripts' => true, 'visibleWhen' => ['own_mobile' => true]]),
-                    self::number('weight', 'Show it this often', 1, 100, 50, 'Counts only with two or more versions: 60 and 40 is six times in ten.', ['layout' => ['look' => 'slider']]),
-                ],
+            ...self::version(['layout' => ['above' => [['kind' => 'note', 'text' => 'Paste the code from your ad network, and save. Teme then lists the websites the ad loads from, for you to allow.']]]]),
+            self::field('try_versions', 'boolean', 'Try other versions of this ad', 'Shows one version or another, to see which does better.', ['default' => false]),
+            self::number('weight', 'Show the code above this often', 1, 100, 50, 'Next to the numbers of the other versions: 60 here and 40 there is six times in ten.', ['visibleWhen' => $trying, 'layout' => ['look' => 'slider']]),
+            self::field('others', 'repeater', 'Other versions', 'Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.', [
+                'visibleWhen' => $trying, 'itemLabel' => 'Other version', 'minItems' => 1, 'maxItems' => Ad::MOST_VERSIONS - 1, 'default' => [['code' => '', 'own_mobile' => false, 'weight' => 50]],
+                'fields' => [...self::version(), self::number('weight', 'Show it this often', 1, 100, 50, null, ['layout' => ['look' => 'slider']])],
             ]),
+        ];
+    }
+
+    /**
+     * One version's code, and its code for phones once asked for.
+     *
+     * @param  array<string, mixed>  $more  for the code box
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function version(array $more = []): array
+    {
+        return [
+            self::field('code', 'code', 'Ad code', null, ['scripts' => true] + $more),
+            self::field('own_mobile', 'boolean', 'Use different code on phones', null, ['default' => false]),
+            self::field('mobile_code', 'code', 'Code for phones', null, ['scripts' => true, 'visibleWhen' => ['own_mobile' => true]]),
         ];
     }
 

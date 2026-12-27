@@ -21,7 +21,7 @@ use Teme\Contracts\Insertions\PageFacts;
  */
 function adData(array $over = []): array
 {
-    return $over + ['area' => 'article', 'spot_article' => 'after_p', 'paragraph' => 2, 'versions' => [['code' => '<ins>ad</ins>', 'own_mobile' => false, 'weight' => 50]]];
+    return $over + ['area' => 'article', 'spot_article' => 'after_p', 'paragraph' => 2, 'code' => '<ins>ad</ins>'];
 }
 
 /**

@@ -230,6 +230,6 @@ final class AdStore
     {
         $data = is_string($json) ? json_decode($json, true) : null;
 
-        return is_array($data) ? $data : [];
+        return is_array($data) ? AdData::current($data) : [];
     }
 }

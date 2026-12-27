@@ -73,8 +73,8 @@ $manifest['contributes'] = [
             ['id' => 'ads', 'label' => 'Ads', 'blocks' => [
                 ['type' => 'table', 'id' => 'ads', 'record' => 'ad', 'search' => true, 'perPage' => 25,
                     'columns' => [
-                        $column('name', 'Name', 'text', true), $column('place', 'Place', 'text'), $column('status', 'Status', 'badge'), $column('live', 'On', 'switch'),
-                        $column('views', 'Views, 30 days', 'number', true), $column('clicks', 'Clicks', 'number', true),
+                        $column('name', 'Name', 'text', true), $column('place', 'Place', 'text'), $column('live', 'On', 'switch'),
+                        $column('views', 'Views, 30 days', 'number', true), $column('clicks', 'Clicks', 'number', true), $column('rate', 'Click rate', 'text'),
                     ],
                     'filters' => [
                         ['id' => 'status', 'label' => 'Status', 'options' => ['on' => 'On', 'waiting' => 'Not started', 'ended' => 'Ended', 'off' => 'Off']],

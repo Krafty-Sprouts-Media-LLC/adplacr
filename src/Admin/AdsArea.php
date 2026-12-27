@@ -321,14 +321,14 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
      */
     private static function adRow(object $ad, array $counts, array $byHand): Row
     {
-        [, $words, $tone] = self::status($ad);
+        [$state, $words] = self::status($ad);
         $views = $counts[$ad->id]['views'] ?? 0;
         $clicks = $counts[$ad->id]['clicks'] ?? 0;
 
         return new Row((string) $ad->id, [
             'name' => Cell::text($ad->name),
-            'place' => Cell::text(self::place($ad, $byHand)),
-            'status' => Cell::badge($words, $tone),
+            // The switch says on or off; only what it can't say stands beside the place.
+            'place' => Cell::text(self::place($ad, $byHand).($state === 'on' || $words === 'Off' ? '' : " · {$words}")),
             'live' => Cell::onOff($ad->live),
             'views' => Cell::number($views),
             'clicks' => Cell::number($clicks),

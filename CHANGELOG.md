@@ -2,6 +2,11 @@
 
 Each version's changes, newest first.
 
+## 0.3.2 (unreleased)
+
+- **The Ads list says on or off once,** with the switch. The Status column is gone; an ad that has ended, hasn't started or has no code yet says so beside its place.
+- The list shows each ad's click rate.
+
 ## 0.3.1 — 2026-12-27
 
 - **An ad starts with one box for its code.** Other versions, and how often each shows, appear only when you tick **Try other versions of this ad**. Ads you already have keep their code and versions.

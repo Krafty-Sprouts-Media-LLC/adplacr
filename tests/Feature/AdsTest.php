@@ -10,6 +10,7 @@ use Teme\Contracts\Admin\AreaContext;
 use Teme\Contracts\Admin\Row;
 use Teme\Contracts\Admin\TableQuery;
 use Teme\Contracts\Cards\CardsChanged;
+use Teme\Contracts\Lists\Cell;
 use Teme\Testing\PluginUnderTest;
 use Teme\Testing\TemeTestCase;
 
@@ -145,6 +146,8 @@ it('lists ads with their place and state, finds them by name, and copies one tha
     $this->ads->enable();
     $id = saveAd($this->ads, 'Mid-article', ['spot_article' => 'every_p', 'paragraph_step' => 4]);
     saveAd($this->ads, 'Off one', ['live' => false]);
+    saveAd($this->ads, 'Ended one', ['end' => now()->subDay()->format('Y-m-d\TH:i')]);
+    [$on, $off] = [Cell::onOff(true)->value, Cell::onOff(false)->value];
     $this->ads->area()->act('ad', 'duplicate', [$id]);
     // The kit reads the overview's table, which has no state; the Ads page's rows come from the same method.
     $area = new AdsArea(app(CoreSiteInfo::class), new class implements CardsChanged
@@ -152,9 +155,9 @@ it('lists ads with their place and state, finds them by name, and copies one tha
         public function notify(?array $contentIds = null): void {}
     });
     $rows = fn (array $filters = [], ?string $sort = null) => $area->rows('ad', new TableQuery(1, 25, '', $filters, $sort, 'desc'), new AreaContext('1', 'en', 'UTC'))->rows;
-    $cells = array_map(fn (Row $row): array => [$row->cells['name']->value, $row->cells['place']->value, $row->cells['status']->value], $rows());
+    $cells = array_map(fn (Row $row): array => [$row->cells['name']->value, $row->cells['place']->value, $row->cells['live']->value], $rows());
 
-    expect($cells)->toBe([['Mid-article', 'Every 4 paragraphs', 'On'], ['Mid-article (copy)', 'Every 4 paragraphs', 'Off'], ['Off one', 'After paragraph 2', 'Off']])
+    expect($cells)->toBe([['Ended one', 'After paragraph 2 · Ended', $on], ['Mid-article', 'Every 4 paragraphs', $on], ['Mid-article (copy)', 'Every 4 paragraphs', $off], ['Off one', 'After paragraph 2', $off]])
         ->and($rows(['status' => 'off']))->toHaveCount(2)
         ->and($rows(['area' => 'fixed']))->toBe([])
         ->and($rows(sort: 'name')[0]->cells['name']->value)->toBe('Off one')

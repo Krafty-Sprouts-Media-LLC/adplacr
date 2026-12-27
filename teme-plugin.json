@@ -4,7 +4,7 @@
     "code": "adplacr",
     "label": "Ad Placr",
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "requires": {
         "teme": "^1.38"
     },
@@ -1430,11 +1430,6 @@
                                     "kind": "text"
                                 },
                                 {
-                                    "id": "status",
-                                    "label": "Status",
-                                    "kind": "badge"
-                                },
-                                {
                                     "id": "live",
                                     "label": "On",
                                     "kind": "switch"
@@ -1450,6 +1445,11 @@
                                     "label": "Clicks",
                                     "kind": "number",
                                     "sortable": true
+                                },
+                                {
+                                    "id": "rate",
+                                    "label": "Click rate",
+                                    "kind": "text"
                                 }
                             ],
                             "filters": [

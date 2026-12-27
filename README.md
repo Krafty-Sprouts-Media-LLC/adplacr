@@ -78,6 +78,8 @@ Ad Placr is also a WordPress plugin. This one is written for Teme and doesn't im
 
 Questions and faults: [the plugin's issues](https://github.com/Krafty-Sprouts-Media-LLC/adplacr/issues). What changed in each version is in the [changelog](CHANGELOG.md).
 
+Want to fix something or add to it? See [CONTRIBUTING.md](https://github.com/Krafty-Sprouts-Media-LLC/adplacr/blob/main/CONTRIBUTING.md).
+
 ## Licence
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).

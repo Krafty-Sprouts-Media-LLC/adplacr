@@ -1,10 +1,11 @@
-# Runs the plugin's tests with balafama's own Pest, against the database adplacr_test, never the site's.
+# Runs the plugin's tests with a Teme site's own Pest, against the database adplacr_test, never the site's.
+# The site is the one named by TEME_PATH, or the one this folder sits in.
 #   powershell -File dev\test.ps1                 all tests
 #   powershell -File dev\test.ps1 --filter=Name    one test
-# Needs FlyEnv's PostgreSQL running, and an empty database called adplacr_test, owned by teme.
+# Needs PostgreSQL running on port 5432, and an empty database called adplacr_test, owned by teme.
 $database = 'adplacr_test'
 $plugin = Split-Path -Parent $PSScriptRoot
-$site = [IO.Path]::GetFullPath((Join-Path $plugin '..\..\..'))
+$site = if ($env:TEME_PATH) { [IO.Path]::GetFullPath($env:TEME_PATH) } else { [IO.Path]::GetFullPath((Join-Path $plugin '..\..\..')) }
 
 if (-not (Test-Path (Join-Path $site 'vendor\bin\pest.bat'))) {
     Write-Host "Stopped: no Teme site with Pest at $site."

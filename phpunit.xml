@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Run with dev/test.ps1: it uses the Pest binary of balafama, the Teme site this folder sits in.
-     The environment below is the Teme suite's own, except for the database and Redis, which are FlyEnv's.
-     The database values are forced, so a variable already set can never point the tests at the site. -->
+<!-- See CONTRIBUTING.md. The environment below is the Teme suite's own, except for the database.
+     The database values are forced, so a variable already set can never point the tests at a site. -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="../../../vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"

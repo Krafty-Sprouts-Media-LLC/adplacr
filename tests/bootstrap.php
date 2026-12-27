@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 /**
- * Loads balafama's Composer autoloader (Pest, Teme's contracts, Teme's own Tests\TestCase)
+ * Loads the Composer autoloader of the Teme site at TEME_PATH, or the one this folder sits in (Pest, Teme's contracts, Teme's own Tests\TestCase)
  * and maps this plugin's namespace, which Teme's autoloader does not know outside a running site.
  */
-$site = dirname(__DIR__, 4);
+$site = getenv('TEME_PATH') ?: dirname(__DIR__, 4);
 
 require $site.'/vendor/autoload.php';
 

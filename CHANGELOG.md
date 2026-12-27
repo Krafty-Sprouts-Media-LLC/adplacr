@@ -2,7 +2,7 @@
 
 Each version's changes, newest first.
 
-## 0.3.0 (unreleased)
+## 0.3.0 — 2026-12-27
 
 Ads have screens of their own, in place of one long page of settings. Needs Teme 4.3 or later.
 

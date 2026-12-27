@@ -2,7 +2,7 @@
 
 Each version's changes, newest first.
 
-## 0.3.1 (unreleased)
+## 0.3.1 — 2026-12-27
 
 - **An ad starts with one box for its code.** Other versions, and how often each shows, appear only when you tick **Try other versions of this ad**. Ads you already have keep their code and versions.
 - What to do with the ad code is said above its box, no longer under Teme's list of websites.

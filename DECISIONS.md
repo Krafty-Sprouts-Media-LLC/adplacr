@@ -37,3 +37,11 @@ Each choice made while the owner was away, and why. Newest last.
 **D-17. Ad code is a `code` setting with `scripts: true` (2026-12-26); `requires.teme` is now `^1.11`.** Since 1.11.0 Teme lets an ad load from a website only after the site owner allows it, in a box it draws under such a setting; as plain text areas the plugin's fields had no box. The same setting has inline scripts approved. Teme records both decisions: the plugin can only ask. Ads saved by an earlier build need approving once.
 
 **D-18. The release asks for `^1.36` and ships no tests (2026-12-26).** The directory installs a release on every Teme it claims; `^1.11` claimed some forty versions nobody had tried, so it claims from the plugin kit of the Teme it was tested on. The tests need balafama around them, so `.gitattributes` leaves them, and the working notes, out of the archive.
+
+**D-19. Ads are records in the plugin's area, not settings (2026-12-27); replaces D-05 and D-07 to D-09.** 0.1.0 was built for Teme 0.8, which had only a settings page, and 0.2.0 released it with 105 boxes on one page. The design follows the WordPress plugin's: a list, a page an ad, a place picked from pictures. One row an ad in `adplacr_ads`, with everything that isn't searched or sorted in one JSONB column.
+
+**D-20. The old settings stay declared, hidden, for one version.** A setting that isn't declared can't be read, and a plugin never reads Teme's tables. `Settings\OldSlots` declares them under a condition that is never true, and the job `move-old-ads` copies them once. Drop both, with `adplacr_daily`, `adplacr_live` and `adplacr_moved`, in a later version.
+
+**D-21. Rules don't count for an ad placed by hand.** A person chose that spot. On, off and dates do count.
+
+**D-22. The two previews are plain JavaScript in `dist/`,** with nothing to build. They need `admin.code`, which people agree to. The ad preview is a frame with an empty `sandbox`, so pasted code can run nothing in the admin.

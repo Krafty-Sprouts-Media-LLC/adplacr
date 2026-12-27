@@ -63,6 +63,6 @@ it('says where an ad goes, also before its code is pasted', function (): void {
 });
 
 it('keeps Teme\'s own limit on ads in a list', function (): void {
-    expect(Placement::onPage(ad(['area' => 'lists', 'spot_lists' => 'every_i', 'item_step' => 2, 'most' => 10]), 'home', 782)?->args)
+    expect(Placement::onPage(ad(['area' => 'lists', 'spot_lists' => 'every_i', 'item_step' => 2, 'most_items' => 10]), 'home', 782)?->args)
         ->toBe(['n' => 2, 'max' => PagePosition::EVERY_ITEMS_MAX]);
 });

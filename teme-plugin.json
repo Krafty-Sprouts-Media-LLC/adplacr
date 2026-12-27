@@ -1302,7 +1302,7 @@
             "description": "Your ads, where they are and how they do.",
             "permission": "manage",
             "menu": "content",
-            "icon": "layout",
+            "icon": "chart-line",
             "purges": [
                 "insertions",
                 "page-insertions"
@@ -1551,6 +1551,13 @@
                                     "description": "Add a second version to try one against the other. Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.",
                                     "itemLabel": "Version",
                                     "minItems": 1,
+                                    "default": [
+                                        {
+                                            "code": "",
+                                            "own_mobile": false,
+                                            "weight": 50
+                                        }
+                                    ],
                                     "maxItems": 8,
                                     "fields": [
                                         {
@@ -1594,7 +1601,6 @@
                         {
                             "id": "where",
                             "label": "Where it appears",
-                            "preview": "place-sketch",
                             "fields": [
                                 {
                                     "key": "area",
@@ -1618,11 +1624,18 @@
                                             "page": "art/places/page.svg"
                                         }
                                     }
-                                },
+                                }
+                            ]
+                        },
+                        {
+                            "id": "spot",
+                            "label": "Exact spot",
+                            "preview": "place-sketch",
+                            "fields": [
                                 {
                                     "key": "spot_article",
                                     "type": "select",
-                                    "label": "Exact spot",
+                                    "label": "Spot",
                                     "options": {
                                         "after_p": "After a paragraph",
                                         "before_p": "Before a paragraph",
@@ -1643,7 +1656,7 @@
                                 {
                                     "key": "spot_lists",
                                     "type": "select",
-                                    "label": "Exact spot",
+                                    "label": "Spot",
                                     "options": {
                                         "after_i": "After an article in the list",
                                         "every_i": "Every few articles"
@@ -1656,7 +1669,7 @@
                                 {
                                     "key": "spot_fixed",
                                     "type": "select",
-                                    "label": "Exact spot",
+                                    "label": "Spot",
                                     "description": "It stays in view as people scroll, and has a close button. Only one ad shows at each edge.",
                                     "options": {
                                         "bar_bottom": "Bar along the bottom",
@@ -1672,7 +1685,7 @@
                                 {
                                     "key": "spot_page",
                                     "type": "select",
-                                    "label": "Exact spot",
+                                    "label": "Spot",
                                     "options": {
                                         "top": "Top of every page",
                                         "under_title": "Under the article’s title",
@@ -1819,6 +1832,21 @@
                                     }
                                 },
                                 {
+                                    "key": "most",
+                                    "type": "number",
+                                    "label": "At most, in one article",
+                                    "min": 1,
+                                    "max": 10,
+                                    "default": 3,
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": "every_p"
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
                                     "key": "item",
                                     "type": "number",
                                     "label": "Article number",
@@ -1850,18 +1878,15 @@
                                     }
                                 },
                                 {
-                                    "key": "most",
+                                    "key": "most_items",
                                     "type": "number",
                                     "label": "At most, on one page",
-                                    "description": "In lists, never more than 5.",
                                     "min": 1,
-                                    "max": 10,
+                                    "max": 5,
                                     "default": 3,
                                     "visibleWhen": {
-                                        "area": [
-                                            "article",
-                                            "lists"
-                                        ]
+                                        "area": "lists",
+                                        "spot_lists": "every_i"
                                     },
                                     "layout": {
                                         "width": "half"
@@ -1934,6 +1959,45 @@
                                     },
                                     "layout": {
                                         "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "alignment",
+                                    "type": "select",
+                                    "label": "Alignment",
+                                    "options": {
+                                        "none": "As the code sets it",
+                                        "left": "Left",
+                                        "center": "Center",
+                                        "right": "Right"
+                                    },
+                                    "default": "center",
+                                    "layout": {
+                                        "width": "third"
+                                    }
+                                },
+                                {
+                                    "key": "space_above",
+                                    "type": "number",
+                                    "label": "Space above",
+                                    "description": "In pixels.",
+                                    "min": 0,
+                                    "max": 200,
+                                    "default": 24,
+                                    "layout": {
+                                        "width": "third"
+                                    }
+                                },
+                                {
+                                    "key": "space_below",
+                                    "type": "number",
+                                    "label": "Space below",
+                                    "description": "In pixels.",
+                                    "min": 0,
+                                    "max": 200,
+                                    "default": 24,
+                                    "layout": {
+                                        "width": "third"
                                     }
                                 }
                             ]
@@ -2076,14 +2140,14 @@
                             ]
                         },
                         {
-                            "id": "look",
-                            "label": "Look",
+                            "id": "devices",
+                            "label": "Devices",
                             "side": true,
                             "fields": [
                                 {
                                     "key": "devices",
                                     "type": "multiselect",
-                                    "label": "Devices",
+                                    "label": "Show on",
                                     "description": "None ticked means all of them.",
                                     "options": {
                                         "desktop": "Desktop",
@@ -2095,42 +2159,6 @@
                                         "tablet",
                                         "mobile"
                                     ]
-                                },
-                                {
-                                    "key": "alignment",
-                                    "type": "select",
-                                    "label": "Alignment",
-                                    "options": {
-                                        "none": "As the code sets it",
-                                        "left": "Left",
-                                        "center": "Center",
-                                        "right": "Right"
-                                    },
-                                    "default": "center"
-                                },
-                                {
-                                    "key": "space_above",
-                                    "type": "number",
-                                    "label": "Space above",
-                                    "description": "In pixels.",
-                                    "min": 0,
-                                    "max": 200,
-                                    "default": 24,
-                                    "layout": {
-                                        "width": "half"
-                                    }
-                                },
-                                {
-                                    "key": "space_below",
-                                    "type": "number",
-                                    "label": "Space below",
-                                    "description": "In pixels.",
-                                    "min": 0,
-                                    "max": 200,
-                                    "default": 24,
-                                    "layout": {
-                                        "width": "half"
-                                    }
                                 }
                             ]
                         },

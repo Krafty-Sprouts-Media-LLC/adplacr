@@ -108,3 +108,13 @@ I feared not: the handbook says to call `InsertionsChanged::notify()` "inside an
 
 **F-11. A plugin cannot add an admin screen, a list, a custom record type or a repeating field.**
 The `contributes` keys are `settings`, `admin` (a Tools link to the plugin's own settings or an `https://` address) and `csp`. The contracts define richer setting types (`pairs`, `hours`, `person`, `media`, `timezone`), but the manifest's `type` list has eleven and none repeats. So "many ads, each with its own rules" has to be a fixed set of numbered slots (D-05), and there is nowhere to show statistics or run actions such as Duplicate. Socket wanted: a repeater setting type, or admin pages declared by a plugin.
+
+## Found while building 0.3.0 on Teme 4.9.13
+
+Not filed on temecms/teme yet.
+
+**F-21. A job that calls both `InsertionsChanged::notify()` and `CardsChanged::notify()` fails on a site whose queue is `sync`.** The second call in a minute dispatches `PurgeDeferredPages` inside `Cache::lock(PurgeDeferredPages::LOCK)`; on a `sync` queue the job runs at once, waits for the same lock for 5 seconds and throws (`NotePluginPagesChanged::afterCommit()`). The plugin calls the second only when an ad was placed by hand, so on such a site ads placed by hand may start and end late.
+
+**F-22. A plugin can't list the active theme's regions.** There is a `region` field, and a card is told the region it stands in, but nothing answers the regions with their labels and sizes. So Places shows only the spaces that hold an ad, by the region's slug, never the empty ones.
+
+**F-23. A plugin can't learn whether its websites or scripts still wait for approval.** `WebsiteSuggestions` and `InlineScripts` only ask. So the overview can't say that an ad needs approving; Teme tells the people who can approve.

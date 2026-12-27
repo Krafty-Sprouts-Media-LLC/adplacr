@@ -2,6 +2,31 @@
 
 Each version's changes, newest first.
 
+## 0.3.0 (unreleased)
+
+Ads have screens of their own, in place of one long page of settings. Needs Teme 4.3 or later.
+
+### Added
+
+- **Ad Placr has its own line in the menu,** with Overview, Ads, Places and Settings.
+- **Ads:** as many as you like, in a list you can search and filter, with a switch to turn each on or off, Duplicate, and actions on several at once.
+- **A page for each ad:** its code, where it goes, dates, devices, spacing and a private note. Only the boxes its place needs show, beside a sketch of the page and a preview of the ad.
+- **More places:** between articles in lists, bars and side rails that stay in view, the top and bottom of every page, under an article's title, next to a theme's region, and the page's head. Inside articles: before or after a picture, list, table or quote, counted from either end, passing over short paragraphs.
+- **An Ad card** for your theme's regions and for one exact spot in an article. Ads that fit a region's size come first.
+- **Rules both ways:** only in, or never in, some categories, tags and addresses.
+- **Statistics:** views, clicks and click rate for the site and for each ad, with a chart and any period.
+- Up to eight versions of an ad, words above each ad, and a warning when another ad has the same place.
+- Ads travel with Teme's **Export settings** and **Import settings**.
+
+### Changed
+
+- An ad starts and ends within about fifteen minutes of its time, also on pages Teme has cached.
+- Teme asks you to agree again: the plugin now adds content to every page and runs its own screens in the admin.
+
+### After updating
+
+- Ads made with 0.2.0 are brought over by themselves within a few minutes, with their counts. Turn the plugin's update on in **Plugins** first.
+
 ## 0.2.0 — 2026-12-26
 
 The first public release.

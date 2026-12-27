@@ -18,22 +18,18 @@ final class AdForm
     {
         return [
             ['id' => 'code', 'label' => 'Ad code', 'preview' => 'ad-preview', 'fields' => self::code()],
-            ['id' => 'where', 'label' => 'Where it appears', 'preview' => 'place-sketch', 'fields' => self::where()],
+            ['id' => 'where', 'label' => 'Where it appears', 'fields' => [self::area()]],
+            ['id' => 'spot', 'label' => 'Exact spot', 'preview' => 'place-sketch', 'fields' => [...self::spot(), ...self::space()]],
             ['id' => 'limits', 'label' => 'Limit where it shows', 'fields' => self::limits()],
             ['id' => 'when', 'label' => 'When it shows', 'side' => true, 'fields' => [
                 self::field('live', 'boolean', 'On', 'Off, nobody sees it.', ['default' => false]),
                 self::field('start', 'datetime', 'Start', 'In your site’s time zone. Empty means no limit.'),
                 self::field('end', 'datetime', 'End'),
             ]],
-            ['id' => 'look', 'label' => 'Look', 'side' => true, 'fields' => [
-                self::field('devices', 'multiselect', 'Devices', 'None ticked means all of them.', [
+            ['id' => 'devices', 'label' => 'Devices', 'side' => true, 'fields' => [
+                self::field('devices', 'multiselect', 'Show on', 'None ticked means all of them.', [
                     'options' => ['desktop' => 'Desktop', 'tablet' => 'Tablet', 'mobile' => 'Phone'], 'default' => Ad::DEVICES,
                 ]),
-                self::field('alignment', 'select', 'Alignment', null, [
-                    'options' => ['none' => 'As the code sets it', 'left' => 'Left', 'center' => 'Center', 'right' => 'Right'], 'default' => 'center',
-                ]),
-                self::number('space_above', 'Space above', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'half']]),
-                self::number('space_below', 'Space below', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'half']]),
             ]],
             ['id' => 'notes', 'label' => 'Private note', 'side' => true, 'fields' => [
                 self::field('note', 'textarea', 'Note', 'Such as who bought it. Only people who manage ads see this.', ['maxLength' => 1000]),
@@ -48,7 +44,7 @@ final class AdForm
             self::field('name', 'text', 'Name', 'Only you see this.', ['required' => true, 'maxLength' => 120, 'layout' => ['width' => 'half']]),
             self::field('size', 'select', 'Size', 'Helps you pick an ad that fits one of your theme’s spaces.', ['options' => self::SIZES, 'default' => 'any', 'layout' => ['width' => 'half']]),
             self::field('versions', 'repeater', 'Versions', 'Add a second version to try one against the other. Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.', [
-                'itemLabel' => 'Version', 'minItems' => 1, 'maxItems' => Ad::MOST_VERSIONS,
+                'itemLabel' => 'Version', 'minItems' => 1, 'default' => [['code' => '', 'own_mobile' => false, 'weight' => 50]], 'maxItems' => Ad::MOST_VERSIONS,
                 'fields' => [
                     self::field('code', 'code', 'Ad code', 'The code from your ad network.', ['scripts' => true]),
                     self::field('own_mobile', 'boolean', 'Use different code on phones', null, ['default' => false]),
@@ -59,8 +55,34 @@ final class AdForm
         ];
     }
 
+    /** @return array<string, mixed> */
+    private static function area(): array
+    {
+        return self::field('area', 'select', 'Place', null, [
+            'options' => ['article' => 'Inside articles', 'hand' => 'Theme ad space, or by hand', 'lists' => 'Between articles in lists', 'fixed' => 'Stuck to the screen', 'page' => 'Whole site'],
+            'default' => 'article',
+            'layout' => ['look' => 'pictures', 'pictures' => ['article' => 'art/places/article.svg', 'hand' => 'art/places/hand.svg', 'lists' => 'art/places/lists.svg', 'fixed' => 'art/places/fixed.svg', 'page' => 'art/places/page.svg']],
+        ]);
+    }
+
+    /**
+     * How the ad sits in its spot. Always shown, so the section and its sketch stay for an ad placed by hand.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function space(): array
+    {
+        return [
+            self::field('alignment', 'select', 'Alignment', null, [
+                'options' => ['none' => 'As the code sets it', 'left' => 'Left', 'center' => 'Center', 'right' => 'Right'], 'default' => 'center', 'layout' => ['width' => 'third'],
+            ]),
+            self::number('space_above', 'Space above', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'third']]),
+            self::number('space_below', 'Space below', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'third']]),
+        ];
+    }
+
     /** @return list<array<string, mixed>> */
-    private static function where(): array
+    private static function spot(): array
     {
         $article = ['area' => 'article'];
         $lists = ['area' => 'lists'];
@@ -68,12 +90,7 @@ final class AdForm
         $paragraphs = ['after_p', 'before_p'];
 
         return [
-            self::field('area', 'select', 'Place', null, [
-                'options' => ['article' => 'Inside articles', 'hand' => 'Theme ad space, or by hand', 'lists' => 'Between articles in lists', 'fixed' => 'Stuck to the screen', 'page' => 'Whole site'],
-                'default' => 'article',
-                'layout' => ['look' => 'pictures', 'pictures' => ['article' => 'art/places/article.svg', 'hand' => 'art/places/hand.svg', 'lists' => 'art/places/lists.svg', 'fixed' => 'art/places/fixed.svg', 'page' => 'art/places/page.svg']],
-            ]),
-            self::field('spot_article', 'select', 'Exact spot', null, [
+            self::field('spot_article', 'select', 'Spot', null, [
                 'options' => [
                     'after_p' => 'After a paragraph', 'before_p' => 'Before a paragraph', 'every_p' => 'Every few paragraphs',
                     'before_h' => 'Before a heading', 'after_h' => 'After a heading',
@@ -82,12 +99,12 @@ final class AdForm
                 ],
                 'default' => 'after_p', 'visibleWhen' => $article,
             ]),
-            self::field('spot_lists', 'select', 'Exact spot', null, ['options' => ['after_i' => 'After an article in the list', 'every_i' => 'Every few articles'], 'default' => 'after_i', 'visibleWhen' => $lists]),
-            self::field('spot_fixed', 'select', 'Exact spot', 'It stays in view as people scroll, and has a close button. Only one ad shows at each edge.', [
+            self::field('spot_lists', 'select', 'Spot', null, ['options' => ['after_i' => 'After an article in the list', 'every_i' => 'Every few articles'], 'default' => 'after_i', 'visibleWhen' => $lists]),
+            self::field('spot_fixed', 'select', 'Spot', 'It stays in view as people scroll, and has a close button. Only one ad shows at each edge.', [
                 'options' => ['bar_bottom' => 'Bar along the bottom', 'bar_top' => 'Bar along the top', 'rail_left' => 'Left side, wide screens only', 'rail_right' => 'Right side, wide screens only'],
                 'default' => 'bar_bottom', 'visibleWhen' => ['area' => 'fixed'],
             ]),
-            self::field('spot_page', 'select', 'Exact spot', null, [
+            self::field('spot_page', 'select', 'Spot', null, [
                 'options' => ['top' => 'Top of every page', 'under_title' => 'Under the article’s title', 'region' => 'Next to one of my theme’s regions', 'bottom' => 'Bottom of every page', 'head' => 'In the page’s head, not visible'],
                 'default' => 'top', 'visibleWhen' => $page,
             ]),
@@ -101,9 +118,10 @@ final class AdForm
             self::number('paragraph', 'Paragraph number', 1, 100, 2, null, ['visibleWhen' => $article + ['spot_article' => $paragraphs], 'layout' => ['width' => 'half']]),
             self::field('count_from', 'select', 'Counted from', null, ['options' => ['start' => 'The start', 'end' => 'The end'], 'default' => 'start', 'visibleWhen' => $article + ['spot_article' => $paragraphs], 'layout' => ['width' => 'half']]),
             self::number('paragraph_step', 'Paragraphs between ads', 1, 50, 4, null, ['visibleWhen' => $article + ['spot_article' => 'every_p'], 'layout' => ['width' => 'half']]),
+            self::number('most', 'At most, in one article', 1, 10, 3, null, ['visibleWhen' => $article + ['spot_article' => 'every_p'], 'layout' => ['width' => 'half']]),
             self::number('item', 'Article number', 1, 100, 4, 'Never after the last one in a list.', ['visibleWhen' => $lists + ['spot_lists' => 'after_i'], 'layout' => ['width' => 'half']]),
             self::number('item_step', 'Articles between ads', 1, 50, 5, null, ['visibleWhen' => $lists + ['spot_lists' => 'every_i'], 'layout' => ['width' => 'half']]),
-            self::number('most', 'At most, on one page', 1, 10, 3, 'In lists, never more than 5.', ['visibleWhen' => ['area' => ['article', 'lists']], 'layout' => ['width' => 'half']]),
+            self::number('most_items', 'At most, on one page', 1, 5, 3, null, ['visibleWhen' => $lists + ['spot_lists' => 'every_i'], 'layout' => ['width' => 'half']]),
             self::number('min_length', 'Skip paragraphs shorter than', 0, 1000, 0, 'Characters. 0 counts every paragraph.', ['visibleWhen' => $article + ['spot_article' => ['after_p', 'before_p', 'every_p']], 'layout' => ['width' => 'half']]),
             self::field('lists', 'multiselect', 'On these lists', null, [
                 'options' => ['latest' => 'Home and latest articles', 'terms' => 'Categories and tags', 'people' => 'Authors and dates', 'search' => 'Search results'],

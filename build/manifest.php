@@ -59,7 +59,7 @@ $manifest['contributes'] = [
         ['id' => 'ad-preview', 'label' => 'Preview', 'icon' => 'eye', 'place' => 'form-preview', 'entry' => 'dist/ad-preview.js'],
     ],
     'area' => [
-        'label' => 'Ads', 'description' => 'Your ads, where they are and how they do.', 'permission' => 'manage', 'menu' => 'content', 'icon' => 'layout',
+        'label' => 'Ads', 'description' => 'Your ads, where they are and how they do.', 'permission' => 'manage', 'menu' => 'content', 'icon' => 'chart-line',
         'purges' => ['insertions', 'page-insertions'],
         'pages' => [
             ['id' => 'overview', 'label' => 'Overview', 'blocks' => [

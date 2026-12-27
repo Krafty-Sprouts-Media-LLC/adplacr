@@ -82,7 +82,7 @@ final readonly class Ad
             area: $area,
             spot: $spot,
             number: self::numberFor($spot, $data),
-            most: Read::number($data, 'most', 3, 1, 10),
+            most: $area === 'lists' ? Read::number($data, 'most_items', 3, 1, 5) : Read::number($data, 'most', 3, 1, 10),
             headingLevel: Read::number($data, 'heading_level', 2, 1, 6),
             block: Read::oneOf($data, 'block', self::BLOCKS),
             fromEnd: Read::text($data, 'count_from', 'start') === 'end',

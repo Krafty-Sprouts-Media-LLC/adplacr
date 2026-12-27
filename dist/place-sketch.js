@@ -18,7 +18,7 @@ function read(v) {
         after_b: number(v.block_nth, 1), after_i: number(v.item, 4), every_i: number(v.item_step, 5),
     };
 
-    return { area, spot, n: counts[spot] || 1, most: number(v.most, 3), fromEnd: v.count_from === 'end' };
+    return { area, spot, n: counts[spot] || 1, most: number(area === 'lists' ? v.most_items : v.most, 3), fromEnd: v.count_from === 'end' };
 }
 
 /** Two ads share a spot when this is the same for both. */
@@ -54,7 +54,7 @@ function rows(v) {
     if (area === 'lists') {
         for (let i = 1, drawn = 0; i <= Math.max(6, Math.min(n + 1, 9)); i++) {
             put(line, 24, '100%');
-            if ((spot === 'after_i' && i === n) || (spot === 'every_i' && i % n === 0 && drawn++ < Math.min(most, 5))) put(ad);
+            if ((spot === 'after_i' && i === n) || (spot === 'every_i' && i % n === 0 && drawn++ < most)) put(ad);
         }
     } else {
         const total = Math.max(8, Math.min(n + 1, 12));

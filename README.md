@@ -2,43 +2,47 @@
 
 Places your ad code inside your articles, at the paragraph or heading you choose, with rules for where and when each ad shows.
 
-**This is an early version.** Before you use it, know that:
-
-- it places ads inside articles only, not in the header, footer, sidebar or lists of articles;
-- it has five ad slots;
-- it can count impressions and clicks, but has no screen to show the counts yet;
-- its tests run on a real Teme site with made-up ad code. It hasn't been tried with a live ad network yet, so start with one ad and check it on an article.
+**This is an early version.** Its tests run on a real Teme site with made-up ad code. It hasn't been tried with a live ad network yet, so start with one ad and check it on an article.
 
 ## Features
 
-- **Eight places in an article:** before or after a paragraph, every few paragraphs, before or after a heading, near the end, and before or after the whole article.
+- **As many ads as you like,** each on a page of its own, in a list you can search, filter and switch on or off.
+- **Inside articles:** before or after a paragraph, heading, picture, list, table or quote, every few paragraphs, near the end, and before or after the whole article.
+- **Around the site:** between articles in lists, bars and side rails that stay in view, the top and bottom of every page, and next to your theme's regions.
+- **By hand:** an **Ad** card for your theme's ad spaces, and for one exact spot in an article.
+- **Rules:** content types, languages, dates, devices, and categories, tags and addresses to show in or stay out of.
+- **Versions:** try up to eight against each other, each shown as often as you say.
 - **Separate code for phones,** swapped by screen width, so cached pages stay right for everyone.
-- **Choice of devices:** desktop, tablet, mobile, or any mix.
-- **Two versions of an ad,** each with a weight. Teme keeps a drawn page in its cache, so the version changes when the page is drawn again, not for each visitor.
-- **Rules:** content types, categories and tags, languages, and a start and end time.
-- **Alignment:** left, center, right, or as the ad code sets it.
-- **Off for one article:** Teme's own **No inserted content** field hides every ad there.
-- **Optional counts** of impressions and clicks, as daily totals.
+- **Statistics,** if you turn them on: views, clicks and click rate for the site and for each ad.
+- **Off for one article:** Teme's own **No inserted content** field keeps automatic ads out of it.
 
 ## Install
 
-Ad Placr needs Teme 3.1 or later (plugin kit 1.36).
+Ad Placr needs Teme 4.3 or later.
 
 1. Open **Plugins › Add plugin**, find Ad Placr in the directory and install it.
-2. Turn it on under **Plugins** and agree to what it asks for:
-   - to place content in your articles, for the ads;
-   - to answer public addresses, for counting impressions and clicks;
-   - to run background jobs, for removing old counts.
+2. Turn it on and agree to what it asks for: to place ads in your articles and pages, to answer the public addresses that count views and clicks, to run background jobs, and to draw the sketch and preview on an ad's page.
+
+**Ad Placr** is then in your menu.
 
 ## Usage
 
-1. Under **Plugins**, open Ad Placr and choose **Settings**.
-2. For **Ad 1**, set the status to **Active**, choose where it appears, and paste the ad code from your ad network.
-3. Save.
-4. Under the ad code, allow the websites the ad loads from, and approve any script written inside the code. You need permission to change site code, and Teme asks for your password.
-5. Open an article and check that the ad shows.
+1. Open **Ad Placr › Ads** and choose **Add ad**.
+2. Give it a name and paste the ad code from your ad network.
+3. Under **Where it appears**, choose a place, then the exact spot.
+4. Tick **On** and save.
+5. Under the ad code, allow the websites the ad loads from, and approve any script written inside the code. You need permission to change site code, and Teme asks for your password.
+6. Open an article and check that the ad shows.
 
-**Until you do step 4, browsers may block the ad.** Teme lets an ad load only from websites you have allowed, and removes any script nobody has approved. If you change a script, even by one character, approve it again.
+**Until you do step 5, browsers may block the ad.** Teme lets an ad load only from websites you have allowed, and removes any script nobody has approved. If you change a script, even by one character, approve it again.
+
+### Put an ad in one of your theme's spaces
+
+Open **Structure › Regions**, add an **Ad** card to a space and choose the ad. The ones that fit the space's size come first. A theme can limit which cards a space takes; if **Ad** isn't offered there, the theme has to allow `adplacr:ad`.
+
+### Put an ad at one exact spot in an article
+
+In the editor, add an **Ad** card where you want it and choose the ad. It shows there whatever the ad's own rules say.
 
 ### If an ad stays blank
 
@@ -50,23 +54,15 @@ These settings are for all ads:
 
 | Setting | What it does | At first |
 |---|---|---|
-| Mobile breakpoint | Screens up to this width get the mobile ad code | 782 px |
-| Tablet breakpoint | Screens between the two widths count as tablets | 1024 px |
-| Count impressions and clicks | Turns the counts on | Off |
-| Keep statistics for | Days before old counts are removed | 90 days |
+| Phones, up to | Screens this wide or narrower get the code for phones | 782 px |
+| Tablets, up to | Anything wider is a desktop | 1024 px |
+| Count views and clicks | Turns statistics on | Off |
+| Keep them for | How long counts are kept | 90 days |
+| Words above each ad | Shown over every ad that isn't stuck to the screen, which Teme labels itself | Advertisement |
 
-**Statistics key** can stay empty. Teme asks for one, and Ad Placr doesn't use it.
-
-Each ad has its own rules. Leave a rule empty and it limits nothing:
-
-| Rule | What to write |
-|---|---|
-| Content types | `post, page` |
-| Categories and tags | `category:` or `tag:` and the term's ID, separated by commas |
-| Languages | `en, fr` |
-| Start and end | `2026-12-01 09:00`, in your site's time zone |
-
-A page already in Teme's cache can keep an ad a little past its end time, until the page is drawn again.
+- **Versions:** Teme keeps a drawn page for everyone, so the version changes when a page is drawn again, not for each visitor.
+- **Dates:** an ad starts and ends within about fifteen minutes of its time.
+- **Your theme decides** whether ads can go between articles in lists, under a title, or stuck to the screen.
 
 ## Privacy
 
@@ -76,7 +72,7 @@ The ads themselves come from your ad network, which may set cookies and collect 
 
 ## Coming from WordPress
 
-Ad Placr is also a WordPress plugin. This version is written for Teme and doesn't import its ads: copy each ad's code across. [FEATURES.md](FEATURES.md) compares the two, feature by feature.
+Ad Placr is also a WordPress plugin. This one is written for Teme and doesn't import its ads: copy each ad's code across. [FEATURES.md](FEATURES.md) compares the two, feature by feature.
 
 ## Support
 

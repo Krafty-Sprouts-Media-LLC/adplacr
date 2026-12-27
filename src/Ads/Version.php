@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace KraftySprouts\AdPlacr\Ads;
 
 /**
- * One version of an ad: its code, optional mobile code and how often it is chosen.
- * The id is the slot number and a letter, such as `1a`, and never changes, so statistics stay attached.
+ * One version of an ad: its code, optional code for phones and how often it is chosen.
+ * The id is its letter, a for the first; statistics are kept by it.
  */
 final readonly class Version
 {

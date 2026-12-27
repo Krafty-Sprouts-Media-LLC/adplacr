@@ -2,7 +2,14 @@
 
 declare(strict_types=1);
 
+use KraftySprouts\AdPlacr\Ads\Ad;
 use KraftySprouts\AdPlacr\Ads\Chooser;
+
+/** An ad of two versions with these weights. */
+function two(int $weightA, int $weightB): Ad
+{
+    return ad(['versions' => [['code' => 'A', 'weight' => $weightA], ['code' => 'B', 'weight' => $weightB]]]);
+}
 
 /**
  * Which version is chosen for each possible roll, given the two weights.
@@ -11,14 +18,14 @@ use KraftySprouts\AdPlacr\Ads\Chooser;
  */
 function choicesFor(int $weightA, int $weightB): array
 {
-    $ad = loadAds(slot1(['code_b' => 'B', 'weight_a' => $weightA, 'weight_b' => $weightB]))[0];
+    $ad = two($weightA, $weightB);
     $total = $weightA + $weightB;
 
     return array_map(fn (int $roll): string => Chooser::choose($ad, fn (int $max): int => $roll)->id, range(0, $total - 1));
 }
 
 it('returns the only version without rolling', function (): void {
-    $ad = loadAds(slot1())[0];
+    $ad = ad();
     $rolled = false;
 
     $version = Chooser::choose($ad, function (int $max) use (&$rolled): int {
@@ -27,19 +34,19 @@ it('returns the only version without rolling', function (): void {
         return 0;
     });
 
-    expect($version->id)->toBe('1a')->and($rolled)->toBeFalse();
+    expect($version->id)->toBe('a')->and($rolled)->toBeFalse();
 });
 
 it('chooses by weight: 3 to 1 gives A three rolls in four', function (): void {
-    expect(choicesFor(3, 1))->toBe(['1a', '1a', '1a', '1b']);
+    expect(choicesFor(3, 1))->toBe(['a', 'a', 'a', 'b']);
 });
 
 it('chooses evenly when the weights are equal', function (): void {
-    expect(choicesFor(1, 1))->toBe(['1a', '1b']);
+    expect(choicesFor(1, 1))->toBe(['a', 'b']);
 });
 
 it('asks the roll for a number below the total weight', function (): void {
-    $ad = loadAds(slot1(['code_b' => 'B', 'weight_a' => 2, 'weight_b' => 5]))[0];
+    $ad = two(2, 5);
     $asked = null;
 
     Chooser::choose($ad, function (int $max) use (&$asked): int {
@@ -52,19 +59,19 @@ it('asks the roll for a number below the total weight', function (): void {
 });
 
 it('stays inside the versions however wild the roll is', function (): void {
-    $ad = loadAds(slot1(['code_b' => 'B']))[0];
+    $ad = two(1, 1);
 
-    expect(Chooser::choose($ad, fn (int $max): int => 99)->id)->toBeIn(['1a', '1b'])
-        ->and(Chooser::choose($ad, fn (int $max): int => -5)->id)->toBeIn(['1a', '1b']);
+    expect(Chooser::choose($ad, fn (int $max): int => 99)->id)->toBeIn(['a', 'b'])
+        ->and(Chooser::choose($ad, fn (int $max): int => -5)->id)->toBeIn(['a', 'b']);
 });
 
 it('uses real randomness when no roll is given, and reaches both versions', function (): void {
-    $ad = loadAds(slot1(['code_b' => 'B']))[0];
+    $ad = two(1, 1);
     $seen = [];
 
     for ($i = 0; $i < 200; $i++) {
         $seen[Chooser::choose($ad)->id] = true;
     }
 
-    expect(array_keys($seen))->toContain('1a', '1b');
+    expect(array_keys($seen))->toContain('a', 'b');
 });

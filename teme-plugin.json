@@ -4,1034 +4,2196 @@
     "code": "adplacr",
     "label": "Ad Placr",
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "requires": {
-        "teme": "^1.36"
+        "teme": "^1.38"
     },
     "plugin": "KraftySprouts\\AdPlacr\\AdPlacr",
     "capabilities": [
         "content.insert",
+        "pages.insert",
         "routes.public",
-        "jobs"
+        "jobs",
+        "admin.code"
     ],
     "author": "Krafty Sprouts Media, LLC",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/Krafty-Sprouts-Media-LLC/adplacr",
     "contributes": {
+        "menuForEveryone": true,
+        "permissions": [
+            {
+                "id": "manage",
+                "label": "Manage ads",
+                "description": "Create, change and switch ads, and see their statistics.",
+                "roles": []
+            }
+        ],
+        "settingsSections": [
+            {
+                "id": "screens",
+                "label": "Screen sizes",
+                "description": "Everything about one ad is on that ad’s own page."
+            },
+            {
+                "id": "statistics",
+                "label": "Statistics"
+            },
+            {
+                "id": "label",
+                "label": "Label"
+            }
+        ],
         "settings": [
             {
                 "key": "mobile_breakpoint",
                 "type": "number",
-                "label": "Mobile breakpoint",
-                "description": "Screens narrower than this many pixels get the mobile ad code. WordPress Ad Placr used 782.",
+                "label": "Phones, up to",
+                "section": "screens",
+                "description": "Screens this wide or narrower are phones, and get an ad’s code for phones.",
                 "default": 782,
                 "min": 200,
                 "max": 1024,
-                "unit": "px"
+                "unit": "px",
+                "layout": {
+                    "width": "half"
+                }
             },
             {
                 "key": "tablet_breakpoint",
                 "type": "number",
-                "label": "Tablet breakpoint",
-                "description": "Screens wider than the mobile breakpoint and narrower than this are tablets. Keep it above the mobile value.",
+                "label": "Tablets, up to",
+                "section": "screens",
+                "description": "Anything wider is a desktop. Keep it above the phone width.",
                 "default": 1024,
                 "min": 201,
                 "max": 1600,
-                "unit": "px"
+                "unit": "px",
+                "layout": {
+                    "width": "half"
+                }
             },
             {
                 "key": "analytics_enabled",
                 "type": "boolean",
-                "label": "Count impressions and clicks",
-                "description": "Off by default. When on, the plugin counts how often each ad is seen and clicked, per day. No personal information is kept.",
+                "label": "Count views and clicks",
+                "section": "statistics",
+                "description": "Kept on your own site as daily totals. Nothing about who saw an ad.",
                 "default": false
             },
             {
                 "key": "retention_days",
                 "type": "select",
-                "label": "Keep statistics for",
-                "description": "Daily counts older than this are removed automatically.",
+                "label": "Keep them for",
+                "section": "statistics",
+                "description": "Older counts are removed by themselves.",
                 "default": "90",
                 "options": {
                     "30": "30 days",
                     "60": "60 days",
                     "90": "90 days",
                     "180": "180 days",
-                    "365": "365 days"
+                    "365": "1 year"
+                },
+                "visibleWhen": {
+                    "analytics_enabled": true
                 }
             },
             {
-                "key": "tracking_key",
-                "type": "secret",
-                "label": "Statistics key",
-                "description": "Teme requires a key behind every public address that receives data. Ad Placr does not use its value; you can leave it empty."
+                "key": "label_text",
+                "type": "text",
+                "label": "Words above each ad",
+                "section": "label",
+                "description": "Leave it empty to show none. Teme labels the ads that are stuck to the screen itself.",
+                "default": "Advertisement",
+                "maxLength": 40
             },
             {
                 "key": "ad1_name",
                 "type": "text",
-                "label": "Ad 1: name",
-                "description": "A name only you see, so you can tell your ads apart.",
+                "label": "Old ad 1: name",
                 "default": "",
-                "maxLength": 80
-            },
-            {
-                "key": "ad1_status",
-                "type": "select",
-                "label": "Ad 1: status",
-                "description": "An ad is shown only while it is Active and has ad code.",
-                "default": "paused",
-                "options": {
-                    "paused": "Paused",
-                    "active": "Active"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
                 "key": "ad1_position",
-                "type": "select",
-                "label": "Ad 1: where it appears",
-                "description": "Where in the article the ad is placed. Only paragraphs and headings at the top level of the article count, never ones inside a list, quote or table.",
-                "default": "after_paragraph",
-                "options": {
-                    "after_paragraph": "After paragraph number",
-                    "before_paragraph": "Before paragraph number",
-                    "before_content": "Before the article",
-                    "after_content": "After the article",
-                    "every_paragraphs": "After every few paragraphs",
-                    "before_heading": "Before a heading",
-                    "after_heading": "After a heading",
-                    "near_end": "Near the end (before the last paragraph)"
+                "type": "text",
+                "label": "Old ad 1: position",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad1_paragraph",
-                "type": "number",
-                "label": "Ad 1: paragraph number",
-                "description": "Used by \"After paragraph number\", \"Before paragraph number\" and \"After every few paragraphs\" (then it is the step).",
-                "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad1_repeat_max",
-                "type": "number",
-                "label": "Ad 1: most repeats",
-                "description": "Used by \"After every few paragraphs\": the most times the ad is repeated in one article. Teme never repeats more than 10 times.",
-                "default": 3,
-                "min": 1,
-                "max": 10
-            },
-            {
-                "key": "ad1_heading_level",
-                "type": "number",
-                "label": "Ad 1: heading level",
-                "description": "Used by the heading locations: 2 means an h2 heading.",
-                "default": 2,
-                "min": 1,
-                "max": 6
-            },
-            {
-                "key": "ad1_heading_nth",
-                "type": "number",
-                "label": "Ad 1: which heading",
-                "description": "Used by the heading locations: 1 means the first heading of that level.",
-                "default": 1,
-                "min": 1,
-                "max": 50
-            },
-            {
-                "key": "ad1_code",
-                "type": "code",
-                "label": "Ad 1: ad code",
-                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "key": "ad1_status",
+                "type": "text",
+                "label": "Old ad 1: status",
                 "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad1_mobile_code",
-                "type": "code",
-                "label": "Ad 1: mobile ad code",
-                "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": "",
-                "scripts": true
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad1_alignment",
-                "type": "select",
-                "label": "Ad 1: alignment",
-                "description": "Where the ad sits in the column. \"None\" leaves the ad code as it is.",
-                "default": "none",
-                "options": {
-                    "none": "None",
-                    "left": "Left",
-                    "center": "Center",
-                    "right": "Right"
-                }
-            },
-            {
-                "key": "ad1_devices",
-                "type": "multiselect",
-                "label": "Ad 1: show on",
-                "description": "The screen sizes the ad is shown on. Choose none to show on all.",
-                "default": [
-                    "desktop",
-                    "tablet",
-                    "mobile"
-                ],
-                "options": {
-                    "desktop": "Desktop",
-                    "tablet": "Tablet",
-                    "mobile": "Mobile"
+                "type": "text",
+                "label": "Old ad 1: alignment",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
                 "key": "ad1_types",
                 "type": "text",
-                "label": "Ad 1: content types",
-                "description": "Show only in these content types, separated by commas, such as post, page. Leave empty to show in all.",
+                "label": "Old ad 1: types",
                 "default": "",
-                "example": "post, page"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad1_terms",
                 "type": "text",
-                "label": "Ad 1: categories and tags",
-                "description": "Show only in articles that have one of these terms, as taxonomy:id separated by commas. Leave empty to show in all.",
+                "label": "Old ad 1: terms",
                 "default": "",
-                "example": "category:01H8XYZ, tag:01H8ABC"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad1_languages",
                 "type": "text",
-                "label": "Ad 1: languages",
-                "description": "Show only in articles in these languages, such as en, fr. Leave empty to show in all.",
+                "label": "Old ad 1: languages",
                 "default": "",
-                "example": "en, fr"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad1_start",
                 "type": "text",
-                "label": "Ad 1: start",
-                "description": "Do not show before this date and time, in the site's time zone. Leave empty to start at once.",
+                "label": "Old ad 1: start",
                 "default": "",
-                "example": "2026-12-01 09:00"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad1_end",
                 "type": "text",
-                "label": "Ad 1: end",
-                "description": "Do not show after this date and time, in the site's time zone. Leave empty to never end.",
+                "label": "Old ad 1: end",
                 "default": "",
-                "example": "2026-12-31 23:59"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad1_code_b",
-                "type": "code",
-                "label": "Ad 1: version B ad code",
-                "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": "",
-                "scripts": true
+                "key": "ad1_paragraph",
+                "type": "number",
+                "label": "Old ad 1: paragraph",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad1_mobile_code_b",
-                "type": "code",
-                "label": "Ad 1: version B mobile ad code",
-                "description": "Optional mobile code for version B.",
-                "default": "",
-                "scripts": true
+                "key": "ad1_repeat_max",
+                "type": "number",
+                "label": "Old ad 1: repeat_max",
+                "default": 3,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad1_heading_level",
+                "type": "number",
+                "label": "Old ad 1: heading_level",
+                "default": 2,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad1_heading_nth",
+                "type": "number",
+                "label": "Old ad 1: heading_nth",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad1_weight_a",
                 "type": "number",
-                "label": "Ad 1: version A weight",
-                "description": "How often version A is chosen. 3 and 1 means 75% and 25%.",
+                "label": "Old ad 1: weight_a",
                 "default": 1,
-                "min": 1,
-                "max": 100
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad1_weight_b",
                 "type": "number",
-                "label": "Ad 1: version B weight",
-                "description": "How often version B is chosen.",
+                "label": "Old ad 1: weight_b",
                 "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad2_name",
-                "type": "text",
-                "label": "Ad 2: name",
-                "description": "A name only you see, so you can tell your ads apart.",
-                "default": "",
-                "maxLength": 80
-            },
-            {
-                "key": "ad2_status",
-                "type": "select",
-                "label": "Ad 2: status",
-                "description": "An ad is shown only while it is Active and has ad code.",
-                "default": "paused",
-                "options": {
-                    "paused": "Paused",
-                    "active": "Active"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad2_position",
-                "type": "select",
-                "label": "Ad 2: where it appears",
-                "description": "Where in the article the ad is placed. Only paragraphs and headings at the top level of the article count, never ones inside a list, quote or table.",
-                "default": "after_paragraph",
-                "options": {
-                    "after_paragraph": "After paragraph number",
-                    "before_paragraph": "Before paragraph number",
-                    "before_content": "Before the article",
-                    "after_content": "After the article",
-                    "every_paragraphs": "After every few paragraphs",
-                    "before_heading": "Before a heading",
-                    "after_heading": "After a heading",
-                    "near_end": "Near the end (before the last paragraph)"
-                }
-            },
-            {
-                "key": "ad2_paragraph",
-                "type": "number",
-                "label": "Ad 2: paragraph number",
-                "description": "Used by \"After paragraph number\", \"Before paragraph number\" and \"After every few paragraphs\" (then it is the step).",
-                "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad2_repeat_max",
-                "type": "number",
-                "label": "Ad 2: most repeats",
-                "description": "Used by \"After every few paragraphs\": the most times the ad is repeated in one article. Teme never repeats more than 10 times.",
-                "default": 3,
-                "min": 1,
-                "max": 10
-            },
-            {
-                "key": "ad2_heading_level",
-                "type": "number",
-                "label": "Ad 2: heading level",
-                "description": "Used by the heading locations: 2 means an h2 heading.",
-                "default": 2,
-                "min": 1,
-                "max": 6
-            },
-            {
-                "key": "ad2_heading_nth",
-                "type": "number",
-                "label": "Ad 2: which heading",
-                "description": "Used by the heading locations: 1 means the first heading of that level.",
-                "default": 1,
-                "min": 1,
-                "max": 50
-            },
-            {
-                "key": "ad2_code",
+                "key": "ad1_code",
                 "type": "code",
-                "label": "Ad 2: ad code",
-                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "label": "Old ad 1: code",
                 "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad2_mobile_code",
-                "type": "code",
-                "label": "Ad 2: mobile ad code",
-                "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad2_alignment",
-                "type": "select",
-                "label": "Ad 2: alignment",
-                "description": "Where the ad sits in the column. \"None\" leaves the ad code as it is.",
-                "default": "none",
-                "options": {
-                    "none": "None",
-                    "left": "Left",
-                    "center": "Center",
-                    "right": "Right"
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad2_devices",
+                "key": "ad1_mobile_code",
+                "type": "code",
+                "label": "Old ad 1: mobile_code",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad1_code_b",
+                "type": "code",
+                "label": "Old ad 1: code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad1_mobile_code_b",
+                "type": "code",
+                "label": "Old ad 1: mobile_code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad1_devices",
                 "type": "multiselect",
-                "label": "Ad 2: show on",
-                "description": "The screen sizes the ad is shown on. Choose none to show on all.",
-                "default": [
-                    "desktop",
-                    "tablet",
-                    "mobile"
-                ],
+                "label": "Old ad 1: devices",
+                "default": [],
                 "options": {
                     "desktop": "Desktop",
                     "tablet": "Tablet",
                     "mobile": "Mobile"
+                },
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_name",
+                "type": "text",
+                "label": "Old ad 2: name",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_position",
+                "type": "text",
+                "label": "Old ad 2: position",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_status",
+                "type": "text",
+                "label": "Old ad 2: status",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_alignment",
+                "type": "text",
+                "label": "Old ad 2: alignment",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
                 "key": "ad2_types",
                 "type": "text",
-                "label": "Ad 2: content types",
-                "description": "Show only in these content types, separated by commas, such as post, page. Leave empty to show in all.",
+                "label": "Old ad 2: types",
                 "default": "",
-                "example": "post, page"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad2_terms",
                 "type": "text",
-                "label": "Ad 2: categories and tags",
-                "description": "Show only in articles that have one of these terms, as taxonomy:id separated by commas. Leave empty to show in all.",
+                "label": "Old ad 2: terms",
                 "default": "",
-                "example": "category:01H8XYZ, tag:01H8ABC"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad2_languages",
                 "type": "text",
-                "label": "Ad 2: languages",
-                "description": "Show only in articles in these languages, such as en, fr. Leave empty to show in all.",
+                "label": "Old ad 2: languages",
                 "default": "",
-                "example": "en, fr"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad2_start",
                 "type": "text",
-                "label": "Ad 2: start",
-                "description": "Do not show before this date and time, in the site's time zone. Leave empty to start at once.",
+                "label": "Old ad 2: start",
                 "default": "",
-                "example": "2026-12-01 09:00"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad2_end",
                 "type": "text",
-                "label": "Ad 2: end",
-                "description": "Do not show after this date and time, in the site's time zone. Leave empty to never end.",
+                "label": "Old ad 2: end",
                 "default": "",
-                "example": "2026-12-31 23:59"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad2_code_b",
-                "type": "code",
-                "label": "Ad 2: version B ad code",
-                "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": "",
-                "scripts": true
+                "key": "ad2_paragraph",
+                "type": "number",
+                "label": "Old ad 2: paragraph",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad2_mobile_code_b",
-                "type": "code",
-                "label": "Ad 2: version B mobile ad code",
-                "description": "Optional mobile code for version B.",
-                "default": "",
-                "scripts": true
+                "key": "ad2_repeat_max",
+                "type": "number",
+                "label": "Old ad 2: repeat_max",
+                "default": 3,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_heading_level",
+                "type": "number",
+                "label": "Old ad 2: heading_level",
+                "default": 2,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_heading_nth",
+                "type": "number",
+                "label": "Old ad 2: heading_nth",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad2_weight_a",
                 "type": "number",
-                "label": "Ad 2: version A weight",
-                "description": "How often version A is chosen. 3 and 1 means 75% and 25%.",
+                "label": "Old ad 2: weight_a",
                 "default": 1,
-                "min": 1,
-                "max": 100
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad2_weight_b",
                 "type": "number",
-                "label": "Ad 2: version B weight",
-                "description": "How often version B is chosen.",
+                "label": "Old ad 2: weight_b",
                 "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad3_name",
-                "type": "text",
-                "label": "Ad 3: name",
-                "description": "A name only you see, so you can tell your ads apart.",
-                "default": "",
-                "maxLength": 80
-            },
-            {
-                "key": "ad3_status",
-                "type": "select",
-                "label": "Ad 3: status",
-                "description": "An ad is shown only while it is Active and has ad code.",
-                "default": "paused",
-                "options": {
-                    "paused": "Paused",
-                    "active": "Active"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad3_position",
-                "type": "select",
-                "label": "Ad 3: where it appears",
-                "description": "Where in the article the ad is placed. Only paragraphs and headings at the top level of the article count, never ones inside a list, quote or table.",
-                "default": "after_paragraph",
-                "options": {
-                    "after_paragraph": "After paragraph number",
-                    "before_paragraph": "Before paragraph number",
-                    "before_content": "Before the article",
-                    "after_content": "After the article",
-                    "every_paragraphs": "After every few paragraphs",
-                    "before_heading": "Before a heading",
-                    "after_heading": "After a heading",
-                    "near_end": "Near the end (before the last paragraph)"
-                }
-            },
-            {
-                "key": "ad3_paragraph",
-                "type": "number",
-                "label": "Ad 3: paragraph number",
-                "description": "Used by \"After paragraph number\", \"Before paragraph number\" and \"After every few paragraphs\" (then it is the step).",
-                "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad3_repeat_max",
-                "type": "number",
-                "label": "Ad 3: most repeats",
-                "description": "Used by \"After every few paragraphs\": the most times the ad is repeated in one article. Teme never repeats more than 10 times.",
-                "default": 3,
-                "min": 1,
-                "max": 10
-            },
-            {
-                "key": "ad3_heading_level",
-                "type": "number",
-                "label": "Ad 3: heading level",
-                "description": "Used by the heading locations: 2 means an h2 heading.",
-                "default": 2,
-                "min": 1,
-                "max": 6
-            },
-            {
-                "key": "ad3_heading_nth",
-                "type": "number",
-                "label": "Ad 3: which heading",
-                "description": "Used by the heading locations: 1 means the first heading of that level.",
-                "default": 1,
-                "min": 1,
-                "max": 50
-            },
-            {
-                "key": "ad3_code",
+                "key": "ad2_code",
                 "type": "code",
-                "label": "Ad 3: ad code",
-                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "label": "Old ad 2: code",
                 "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad3_mobile_code",
-                "type": "code",
-                "label": "Ad 3: mobile ad code",
-                "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad3_alignment",
-                "type": "select",
-                "label": "Ad 3: alignment",
-                "description": "Where the ad sits in the column. \"None\" leaves the ad code as it is.",
-                "default": "none",
-                "options": {
-                    "none": "None",
-                    "left": "Left",
-                    "center": "Center",
-                    "right": "Right"
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad3_devices",
+                "key": "ad2_mobile_code",
+                "type": "code",
+                "label": "Old ad 2: mobile_code",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_code_b",
+                "type": "code",
+                "label": "Old ad 2: code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_mobile_code_b",
+                "type": "code",
+                "label": "Old ad 2: mobile_code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad2_devices",
                 "type": "multiselect",
-                "label": "Ad 3: show on",
-                "description": "The screen sizes the ad is shown on. Choose none to show on all.",
-                "default": [
-                    "desktop",
-                    "tablet",
-                    "mobile"
-                ],
+                "label": "Old ad 2: devices",
+                "default": [],
                 "options": {
                     "desktop": "Desktop",
                     "tablet": "Tablet",
                     "mobile": "Mobile"
+                },
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_name",
+                "type": "text",
+                "label": "Old ad 3: name",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_position",
+                "type": "text",
+                "label": "Old ad 3: position",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_status",
+                "type": "text",
+                "label": "Old ad 3: status",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_alignment",
+                "type": "text",
+                "label": "Old ad 3: alignment",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
                 "key": "ad3_types",
                 "type": "text",
-                "label": "Ad 3: content types",
-                "description": "Show only in these content types, separated by commas, such as post, page. Leave empty to show in all.",
+                "label": "Old ad 3: types",
                 "default": "",
-                "example": "post, page"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad3_terms",
                 "type": "text",
-                "label": "Ad 3: categories and tags",
-                "description": "Show only in articles that have one of these terms, as taxonomy:id separated by commas. Leave empty to show in all.",
+                "label": "Old ad 3: terms",
                 "default": "",
-                "example": "category:01H8XYZ, tag:01H8ABC"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad3_languages",
                 "type": "text",
-                "label": "Ad 3: languages",
-                "description": "Show only in articles in these languages, such as en, fr. Leave empty to show in all.",
+                "label": "Old ad 3: languages",
                 "default": "",
-                "example": "en, fr"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad3_start",
                 "type": "text",
-                "label": "Ad 3: start",
-                "description": "Do not show before this date and time, in the site's time zone. Leave empty to start at once.",
+                "label": "Old ad 3: start",
                 "default": "",
-                "example": "2026-12-01 09:00"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad3_end",
                 "type": "text",
-                "label": "Ad 3: end",
-                "description": "Do not show after this date and time, in the site's time zone. Leave empty to never end.",
+                "label": "Old ad 3: end",
                 "default": "",
-                "example": "2026-12-31 23:59"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad3_code_b",
-                "type": "code",
-                "label": "Ad 3: version B ad code",
-                "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": "",
-                "scripts": true
+                "key": "ad3_paragraph",
+                "type": "number",
+                "label": "Old ad 3: paragraph",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad3_mobile_code_b",
-                "type": "code",
-                "label": "Ad 3: version B mobile ad code",
-                "description": "Optional mobile code for version B.",
-                "default": "",
-                "scripts": true
+                "key": "ad3_repeat_max",
+                "type": "number",
+                "label": "Old ad 3: repeat_max",
+                "default": 3,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_heading_level",
+                "type": "number",
+                "label": "Old ad 3: heading_level",
+                "default": 2,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_heading_nth",
+                "type": "number",
+                "label": "Old ad 3: heading_nth",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad3_weight_a",
                 "type": "number",
-                "label": "Ad 3: version A weight",
-                "description": "How often version A is chosen. 3 and 1 means 75% and 25%.",
+                "label": "Old ad 3: weight_a",
                 "default": 1,
-                "min": 1,
-                "max": 100
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad3_weight_b",
                 "type": "number",
-                "label": "Ad 3: version B weight",
-                "description": "How often version B is chosen.",
+                "label": "Old ad 3: weight_b",
                 "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad4_name",
-                "type": "text",
-                "label": "Ad 4: name",
-                "description": "A name only you see, so you can tell your ads apart.",
-                "default": "",
-                "maxLength": 80
-            },
-            {
-                "key": "ad4_status",
-                "type": "select",
-                "label": "Ad 4: status",
-                "description": "An ad is shown only while it is Active and has ad code.",
-                "default": "paused",
-                "options": {
-                    "paused": "Paused",
-                    "active": "Active"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad4_position",
-                "type": "select",
-                "label": "Ad 4: where it appears",
-                "description": "Where in the article the ad is placed. Only paragraphs and headings at the top level of the article count, never ones inside a list, quote or table.",
-                "default": "after_paragraph",
-                "options": {
-                    "after_paragraph": "After paragraph number",
-                    "before_paragraph": "Before paragraph number",
-                    "before_content": "Before the article",
-                    "after_content": "After the article",
-                    "every_paragraphs": "After every few paragraphs",
-                    "before_heading": "Before a heading",
-                    "after_heading": "After a heading",
-                    "near_end": "Near the end (before the last paragraph)"
-                }
-            },
-            {
-                "key": "ad4_paragraph",
-                "type": "number",
-                "label": "Ad 4: paragraph number",
-                "description": "Used by \"After paragraph number\", \"Before paragraph number\" and \"After every few paragraphs\" (then it is the step).",
-                "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad4_repeat_max",
-                "type": "number",
-                "label": "Ad 4: most repeats",
-                "description": "Used by \"After every few paragraphs\": the most times the ad is repeated in one article. Teme never repeats more than 10 times.",
-                "default": 3,
-                "min": 1,
-                "max": 10
-            },
-            {
-                "key": "ad4_heading_level",
-                "type": "number",
-                "label": "Ad 4: heading level",
-                "description": "Used by the heading locations: 2 means an h2 heading.",
-                "default": 2,
-                "min": 1,
-                "max": 6
-            },
-            {
-                "key": "ad4_heading_nth",
-                "type": "number",
-                "label": "Ad 4: which heading",
-                "description": "Used by the heading locations: 1 means the first heading of that level.",
-                "default": 1,
-                "min": 1,
-                "max": 50
-            },
-            {
-                "key": "ad4_code",
+                "key": "ad3_code",
                 "type": "code",
-                "label": "Ad 4: ad code",
-                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "label": "Old ad 3: code",
                 "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad4_mobile_code",
-                "type": "code",
-                "label": "Ad 4: mobile ad code",
-                "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad4_alignment",
-                "type": "select",
-                "label": "Ad 4: alignment",
-                "description": "Where the ad sits in the column. \"None\" leaves the ad code as it is.",
-                "default": "none",
-                "options": {
-                    "none": "None",
-                    "left": "Left",
-                    "center": "Center",
-                    "right": "Right"
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad4_devices",
+                "key": "ad3_mobile_code",
+                "type": "code",
+                "label": "Old ad 3: mobile_code",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_code_b",
+                "type": "code",
+                "label": "Old ad 3: code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_mobile_code_b",
+                "type": "code",
+                "label": "Old ad 3: mobile_code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad3_devices",
                 "type": "multiselect",
-                "label": "Ad 4: show on",
-                "description": "The screen sizes the ad is shown on. Choose none to show on all.",
-                "default": [
-                    "desktop",
-                    "tablet",
-                    "mobile"
-                ],
+                "label": "Old ad 3: devices",
+                "default": [],
                 "options": {
                     "desktop": "Desktop",
                     "tablet": "Tablet",
                     "mobile": "Mobile"
+                },
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_name",
+                "type": "text",
+                "label": "Old ad 4: name",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_position",
+                "type": "text",
+                "label": "Old ad 4: position",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_status",
+                "type": "text",
+                "label": "Old ad 4: status",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_alignment",
+                "type": "text",
+                "label": "Old ad 4: alignment",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
                 "key": "ad4_types",
                 "type": "text",
-                "label": "Ad 4: content types",
-                "description": "Show only in these content types, separated by commas, such as post, page. Leave empty to show in all.",
+                "label": "Old ad 4: types",
                 "default": "",
-                "example": "post, page"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad4_terms",
                 "type": "text",
-                "label": "Ad 4: categories and tags",
-                "description": "Show only in articles that have one of these terms, as taxonomy:id separated by commas. Leave empty to show in all.",
+                "label": "Old ad 4: terms",
                 "default": "",
-                "example": "category:01H8XYZ, tag:01H8ABC"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad4_languages",
                 "type": "text",
-                "label": "Ad 4: languages",
-                "description": "Show only in articles in these languages, such as en, fr. Leave empty to show in all.",
+                "label": "Old ad 4: languages",
                 "default": "",
-                "example": "en, fr"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad4_start",
                 "type": "text",
-                "label": "Ad 4: start",
-                "description": "Do not show before this date and time, in the site's time zone. Leave empty to start at once.",
+                "label": "Old ad 4: start",
                 "default": "",
-                "example": "2026-12-01 09:00"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad4_end",
                 "type": "text",
-                "label": "Ad 4: end",
-                "description": "Do not show after this date and time, in the site's time zone. Leave empty to never end.",
+                "label": "Old ad 4: end",
                 "default": "",
-                "example": "2026-12-31 23:59"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad4_code_b",
-                "type": "code",
-                "label": "Ad 4: version B ad code",
-                "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": "",
-                "scripts": true
+                "key": "ad4_paragraph",
+                "type": "number",
+                "label": "Old ad 4: paragraph",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad4_mobile_code_b",
-                "type": "code",
-                "label": "Ad 4: version B mobile ad code",
-                "description": "Optional mobile code for version B.",
-                "default": "",
-                "scripts": true
+                "key": "ad4_repeat_max",
+                "type": "number",
+                "label": "Old ad 4: repeat_max",
+                "default": 3,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_heading_level",
+                "type": "number",
+                "label": "Old ad 4: heading_level",
+                "default": 2,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_heading_nth",
+                "type": "number",
+                "label": "Old ad 4: heading_nth",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad4_weight_a",
                 "type": "number",
-                "label": "Ad 4: version A weight",
-                "description": "How often version A is chosen. 3 and 1 means 75% and 25%.",
+                "label": "Old ad 4: weight_a",
                 "default": 1,
-                "min": 1,
-                "max": 100
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad4_weight_b",
                 "type": "number",
-                "label": "Ad 4: version B weight",
-                "description": "How often version B is chosen.",
+                "label": "Old ad 4: weight_b",
                 "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad5_name",
-                "type": "text",
-                "label": "Ad 5: name",
-                "description": "A name only you see, so you can tell your ads apart.",
-                "default": "",
-                "maxLength": 80
-            },
-            {
-                "key": "ad5_status",
-                "type": "select",
-                "label": "Ad 5: status",
-                "description": "An ad is shown only while it is Active and has ad code.",
-                "default": "paused",
-                "options": {
-                    "paused": "Paused",
-                    "active": "Active"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad5_position",
-                "type": "select",
-                "label": "Ad 5: where it appears",
-                "description": "Where in the article the ad is placed. Only paragraphs and headings at the top level of the article count, never ones inside a list, quote or table.",
-                "default": "after_paragraph",
-                "options": {
-                    "after_paragraph": "After paragraph number",
-                    "before_paragraph": "Before paragraph number",
-                    "before_content": "Before the article",
-                    "after_content": "After the article",
-                    "every_paragraphs": "After every few paragraphs",
-                    "before_heading": "Before a heading",
-                    "after_heading": "After a heading",
-                    "near_end": "Near the end (before the last paragraph)"
-                }
-            },
-            {
-                "key": "ad5_paragraph",
-                "type": "number",
-                "label": "Ad 5: paragraph number",
-                "description": "Used by \"After paragraph number\", \"Before paragraph number\" and \"After every few paragraphs\" (then it is the step).",
-                "default": 1,
-                "min": 1,
-                "max": 100
-            },
-            {
-                "key": "ad5_repeat_max",
-                "type": "number",
-                "label": "Ad 5: most repeats",
-                "description": "Used by \"After every few paragraphs\": the most times the ad is repeated in one article. Teme never repeats more than 10 times.",
-                "default": 3,
-                "min": 1,
-                "max": 10
-            },
-            {
-                "key": "ad5_heading_level",
-                "type": "number",
-                "label": "Ad 5: heading level",
-                "description": "Used by the heading locations: 2 means an h2 heading.",
-                "default": 2,
-                "min": 1,
-                "max": 6
-            },
-            {
-                "key": "ad5_heading_nth",
-                "type": "number",
-                "label": "Ad 5: which heading",
-                "description": "Used by the heading locations: 1 means the first heading of that level.",
-                "default": 1,
-                "min": 1,
-                "max": 50
-            },
-            {
-                "key": "ad5_code",
+                "key": "ad4_code",
                 "type": "code",
-                "label": "Ad 5: ad code",
-                "description": "The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.",
+                "label": "Old ad 4: code",
                 "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad5_mobile_code",
-                "type": "code",
-                "label": "Ad 5: mobile ad code",
-                "description": "Optional. Shown instead of the ad code on screens under the mobile breakpoint.",
-                "default": "",
-                "scripts": true
-            },
-            {
-                "key": "ad5_alignment",
-                "type": "select",
-                "label": "Ad 5: alignment",
-                "description": "Where the ad sits in the column. \"None\" leaves the ad code as it is.",
-                "default": "none",
-                "options": {
-                    "none": "None",
-                    "left": "Left",
-                    "center": "Center",
-                    "right": "Right"
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
-                "key": "ad5_devices",
+                "key": "ad4_mobile_code",
+                "type": "code",
+                "label": "Old ad 4: mobile_code",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_code_b",
+                "type": "code",
+                "label": "Old ad 4: code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_mobile_code_b",
+                "type": "code",
+                "label": "Old ad 4: mobile_code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad4_devices",
                 "type": "multiselect",
-                "label": "Ad 5: show on",
-                "description": "The screen sizes the ad is shown on. Choose none to show on all.",
-                "default": [
-                    "desktop",
-                    "tablet",
-                    "mobile"
-                ],
+                "label": "Old ad 4: devices",
+                "default": [],
                 "options": {
                     "desktop": "Desktop",
                     "tablet": "Tablet",
                     "mobile": "Mobile"
+                },
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_name",
+                "type": "text",
+                "label": "Old ad 5: name",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_position",
+                "type": "text",
+                "label": "Old ad 5: position",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_status",
+                "type": "text",
+                "label": "Old ad 5: status",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_alignment",
+                "type": "text",
+                "label": "Old ad 5: alignment",
+                "default": "",
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
                 }
             },
             {
                 "key": "ad5_types",
                 "type": "text",
-                "label": "Ad 5: content types",
-                "description": "Show only in these content types, separated by commas, such as post, page. Leave empty to show in all.",
+                "label": "Old ad 5: types",
                 "default": "",
-                "example": "post, page"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad5_terms",
                 "type": "text",
-                "label": "Ad 5: categories and tags",
-                "description": "Show only in articles that have one of these terms, as taxonomy:id separated by commas. Leave empty to show in all.",
+                "label": "Old ad 5: terms",
                 "default": "",
-                "example": "category:01H8XYZ, tag:01H8ABC"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad5_languages",
                 "type": "text",
-                "label": "Ad 5: languages",
-                "description": "Show only in articles in these languages, such as en, fr. Leave empty to show in all.",
+                "label": "Old ad 5: languages",
                 "default": "",
-                "example": "en, fr"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad5_start",
                 "type": "text",
-                "label": "Ad 5: start",
-                "description": "Do not show before this date and time, in the site's time zone. Leave empty to start at once.",
+                "label": "Old ad 5: start",
                 "default": "",
-                "example": "2026-12-01 09:00"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad5_end",
                 "type": "text",
-                "label": "Ad 5: end",
-                "description": "Do not show after this date and time, in the site's time zone. Leave empty to never end.",
+                "label": "Old ad 5: end",
                 "default": "",
-                "example": "2026-12-31 23:59"
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad5_code_b",
-                "type": "code",
-                "label": "Ad 5: version B ad code",
-                "description": "Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.",
-                "default": "",
-                "scripts": true
+                "key": "ad5_paragraph",
+                "type": "number",
+                "label": "Old ad 5: paragraph",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
-                "key": "ad5_mobile_code_b",
-                "type": "code",
-                "label": "Ad 5: version B mobile ad code",
-                "description": "Optional mobile code for version B.",
-                "default": "",
-                "scripts": true
+                "key": "ad5_repeat_max",
+                "type": "number",
+                "label": "Old ad 5: repeat_max",
+                "default": 3,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_heading_level",
+                "type": "number",
+                "label": "Old ad 5: heading_level",
+                "default": 2,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_heading_nth",
+                "type": "number",
+                "label": "Old ad 5: heading_nth",
+                "default": 1,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad5_weight_a",
                 "type": "number",
-                "label": "Ad 5: version A weight",
-                "description": "How often version A is chosen. 3 and 1 means 75% and 25%.",
+                "label": "Old ad 5: weight_a",
                 "default": 1,
-                "min": 1,
-                "max": 100
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             },
             {
                 "key": "ad5_weight_b",
                 "type": "number",
-                "label": "Ad 5: version B weight",
-                "description": "How often version B is chosen.",
+                "label": "Old ad 5: weight_b",
                 "default": 1,
-                "min": 1,
-                "max": 100
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_code",
+                "type": "code",
+                "label": "Old ad 5: code",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_mobile_code",
+                "type": "code",
+                "label": "Old ad 5: mobile_code",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_code_b",
+                "type": "code",
+                "label": "Old ad 5: code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_mobile_code_b",
+                "type": "code",
+                "label": "Old ad 5: mobile_code_b",
+                "default": "",
+                "scripts": true,
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
+            },
+            {
+                "key": "ad5_devices",
+                "type": "multiselect",
+                "label": "Old ad 5: devices",
+                "default": [],
+                "options": {
+                    "desktop": "Desktop",
+                    "tablet": "Tablet",
+                    "mobile": "Mobile"
+                },
+                "description": "Kept from version 0.2.0.",
+                "section": "screens",
+                "visibleWhen": {
+                    "mobile_breakpoint": -1
+                }
             }
         ],
-        "admin": [
+        "cards": [
             {
-                "surface": "tools",
-                "id": "adplacr",
-                "label": "Ad Placr",
-                "description": "Set up the ads Ad Placr places in your articles.",
-                "icon": "chart-line",
-                "to": "settings"
+                "id": "ad",
+                "label": "Ad",
+                "description": "One of your ads, in this exact place.",
+                "icon": "megaphone",
+                "keywords": [
+                    "ad",
+                    "banner",
+                    "advert",
+                    "sponsor"
+                ],
+                "places": [
+                    "regions",
+                    "articles"
+                ],
+                "fields": [
+                    {
+                        "key": "ad",
+                        "type": "choice",
+                        "label": "Ad",
+                        "description": "Ads that fit this space come first.",
+                        "required": true
+                    }
+                ]
             }
-        ]
+        ],
+        "pages": [
+            {
+                "id": "place-sketch",
+                "label": "How it looks, roughly",
+                "icon": "layout-template",
+                "place": "form-preview",
+                "entry": "dist/place-sketch.js"
+            },
+            {
+                "id": "ad-preview",
+                "label": "Preview",
+                "icon": "eye",
+                "place": "form-preview",
+                "entry": "dist/ad-preview.js"
+            }
+        ],
+        "area": {
+            "label": "Ads",
+            "description": "Your ads, where they are and how they do.",
+            "permission": "manage",
+            "menu": "content",
+            "icon": "layout",
+            "purges": [
+                "insertions",
+                "page-insertions"
+            ],
+            "pages": [
+                {
+                    "id": "overview",
+                    "label": "Overview",
+                    "blocks": [
+                        {
+                            "type": "figures",
+                            "id": "totals",
+                            "empty": "Nothing counted yet. Counting is turned on under Settings.",
+                            "items": [
+                                {
+                                    "id": "views",
+                                    "label": "Views",
+                                    "format": "number"
+                                },
+                                {
+                                    "id": "clicks",
+                                    "label": "Clicks",
+                                    "format": "number"
+                                },
+                                {
+                                    "id": "rate",
+                                    "label": "Click rate",
+                                    "format": "percent"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "figures",
+                            "id": "now",
+                            "period": false,
+                            "items": [
+                                {
+                                    "id": "on",
+                                    "label": "Ads showing now",
+                                    "format": "number"
+                                },
+                                {
+                                    "id": "all",
+                                    "label": "All ads",
+                                    "format": "number"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "chart",
+                            "id": "daily",
+                            "label": "Views and clicks",
+                            "kind": "line",
+                            "series": [
+                                {
+                                    "id": "views",
+                                    "label": "Views"
+                                },
+                                {
+                                    "id": "clicks",
+                                    "label": "Clicks"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "table",
+                            "id": "best",
+                            "record": "ad",
+                            "perPage": 5,
+                            "rowActions": [
+                                "edit"
+                            ],
+                            "columns": [
+                                {
+                                    "id": "name",
+                                    "label": "Best ads",
+                                    "kind": "text"
+                                },
+                                {
+                                    "id": "place",
+                                    "label": "Place",
+                                    "kind": "text"
+                                },
+                                {
+                                    "id": "views",
+                                    "label": "Views",
+                                    "kind": "number",
+                                    "sortable": true
+                                },
+                                {
+                                    "id": "clicks",
+                                    "label": "Clicks",
+                                    "kind": "number",
+                                    "sortable": true
+                                },
+                                {
+                                    "id": "rate",
+                                    "label": "Click rate",
+                                    "kind": "text"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "ads",
+                    "label": "Ads",
+                    "blocks": [
+                        {
+                            "type": "table",
+                            "id": "ads",
+                            "record": "ad",
+                            "search": true,
+                            "perPage": 25,
+                            "columns": [
+                                {
+                                    "id": "name",
+                                    "label": "Name",
+                                    "kind": "text",
+                                    "sortable": true
+                                },
+                                {
+                                    "id": "place",
+                                    "label": "Place",
+                                    "kind": "text"
+                                },
+                                {
+                                    "id": "status",
+                                    "label": "Status",
+                                    "kind": "badge"
+                                },
+                                {
+                                    "id": "live",
+                                    "label": "On",
+                                    "kind": "switch"
+                                },
+                                {
+                                    "id": "views",
+                                    "label": "Views, 30 days",
+                                    "kind": "number",
+                                    "sortable": true
+                                },
+                                {
+                                    "id": "clicks",
+                                    "label": "Clicks",
+                                    "kind": "number",
+                                    "sortable": true
+                                }
+                            ],
+                            "filters": [
+                                {
+                                    "id": "status",
+                                    "label": "Status",
+                                    "options": {
+                                        "on": "On",
+                                        "waiting": "Not started",
+                                        "ended": "Ended",
+                                        "off": "Off"
+                                    }
+                                },
+                                {
+                                    "id": "area",
+                                    "label": "Place",
+                                    "options": {
+                                        "article": "Inside articles",
+                                        "hand": "By hand",
+                                        "lists": "In lists",
+                                        "fixed": "Stuck to the screen",
+                                        "page": "Whole site"
+                                    }
+                                }
+                            ],
+                            "rowActions": [
+                                "edit",
+                                "duplicate",
+                                "enable",
+                                "disable",
+                                "delete"
+                            ],
+                            "bulkActions": [
+                                "enable",
+                                "disable",
+                                "delete"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "places",
+                    "label": "Places",
+                    "parts": "plugin"
+                }
+            ],
+            "records": [
+                {
+                    "id": "ad",
+                    "label": "Ad",
+                    "plural": "Ads",
+                    "titleField": "name",
+                    "transfer": {
+                        "key": "name"
+                    },
+                    "sections": [
+                        {
+                            "id": "code",
+                            "label": "Ad code",
+                            "preview": "ad-preview",
+                            "fields": [
+                                {
+                                    "key": "name",
+                                    "type": "text",
+                                    "label": "Name",
+                                    "description": "Only you see this.",
+                                    "required": true,
+                                    "maxLength": 120,
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "size",
+                                    "type": "select",
+                                    "label": "Size",
+                                    "description": "Helps you pick an ad that fits one of your theme’s spaces.",
+                                    "options": {
+                                        "any": "Fits any space",
+                                        "300x250": "300x250",
+                                        "300x600": "300x600",
+                                        "336x280": "336x280",
+                                        "160x600": "160x600",
+                                        "320x50": "320x50",
+                                        "320x100": "320x100",
+                                        "728x90": "728x90",
+                                        "970x90": "970x90",
+                                        "970x250": "970x250"
+                                    },
+                                    "default": "any",
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "versions",
+                                    "type": "repeater",
+                                    "label": "Versions",
+                                    "description": "Add a second version to try one against the other. Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.",
+                                    "itemLabel": "Version",
+                                    "minItems": 1,
+                                    "maxItems": 8,
+                                    "fields": [
+                                        {
+                                            "key": "code",
+                                            "type": "code",
+                                            "label": "Ad code",
+                                            "description": "The code from your ad network.",
+                                            "scripts": true
+                                        },
+                                        {
+                                            "key": "own_mobile",
+                                            "type": "boolean",
+                                            "label": "Use different code on phones",
+                                            "default": false
+                                        },
+                                        {
+                                            "key": "mobile_code",
+                                            "type": "code",
+                                            "label": "Code for phones",
+                                            "scripts": true,
+                                            "visibleWhen": {
+                                                "own_mobile": true
+                                            }
+                                        },
+                                        {
+                                            "key": "weight",
+                                            "type": "number",
+                                            "label": "Show it this often",
+                                            "description": "Counts only with two or more versions: 60 and 40 is six times in ten.",
+                                            "min": 1,
+                                            "max": 100,
+                                            "default": 50,
+                                            "layout": {
+                                                "look": "slider"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "id": "where",
+                            "label": "Where it appears",
+                            "preview": "place-sketch",
+                            "fields": [
+                                {
+                                    "key": "area",
+                                    "type": "select",
+                                    "label": "Place",
+                                    "options": {
+                                        "article": "Inside articles",
+                                        "hand": "Theme ad space, or by hand",
+                                        "lists": "Between articles in lists",
+                                        "fixed": "Stuck to the screen",
+                                        "page": "Whole site"
+                                    },
+                                    "default": "article",
+                                    "layout": {
+                                        "look": "pictures",
+                                        "pictures": {
+                                            "article": "art/places/article.svg",
+                                            "hand": "art/places/hand.svg",
+                                            "lists": "art/places/lists.svg",
+                                            "fixed": "art/places/fixed.svg",
+                                            "page": "art/places/page.svg"
+                                        }
+                                    }
+                                },
+                                {
+                                    "key": "spot_article",
+                                    "type": "select",
+                                    "label": "Exact spot",
+                                    "options": {
+                                        "after_p": "After a paragraph",
+                                        "before_p": "Before a paragraph",
+                                        "every_p": "Every few paragraphs",
+                                        "before_h": "Before a heading",
+                                        "after_h": "After a heading",
+                                        "before_b": "Before a picture, list, table or quote",
+                                        "after_b": "After a picture, list, table or quote",
+                                        "near_end": "Near the end",
+                                        "start": "Before the whole article",
+                                        "end": "After the whole article"
+                                    },
+                                    "default": "after_p",
+                                    "visibleWhen": {
+                                        "area": "article"
+                                    }
+                                },
+                                {
+                                    "key": "spot_lists",
+                                    "type": "select",
+                                    "label": "Exact spot",
+                                    "options": {
+                                        "after_i": "After an article in the list",
+                                        "every_i": "Every few articles"
+                                    },
+                                    "default": "after_i",
+                                    "visibleWhen": {
+                                        "area": "lists"
+                                    }
+                                },
+                                {
+                                    "key": "spot_fixed",
+                                    "type": "select",
+                                    "label": "Exact spot",
+                                    "description": "It stays in view as people scroll, and has a close button. Only one ad shows at each edge.",
+                                    "options": {
+                                        "bar_bottom": "Bar along the bottom",
+                                        "bar_top": "Bar along the top",
+                                        "rail_left": "Left side, wide screens only",
+                                        "rail_right": "Right side, wide screens only"
+                                    },
+                                    "default": "bar_bottom",
+                                    "visibleWhen": {
+                                        "area": "fixed"
+                                    }
+                                },
+                                {
+                                    "key": "spot_page",
+                                    "type": "select",
+                                    "label": "Exact spot",
+                                    "options": {
+                                        "top": "Top of every page",
+                                        "under_title": "Under the article’s title",
+                                        "region": "Next to one of my theme’s regions",
+                                        "bottom": "Bottom of every page",
+                                        "head": "In the page’s head, not visible"
+                                    },
+                                    "default": "top",
+                                    "visibleWhen": {
+                                        "area": "page"
+                                    }
+                                },
+                                {
+                                    "key": "block",
+                                    "type": "select",
+                                    "label": "Which kind",
+                                    "options": {
+                                        "image": "Picture",
+                                        "gallery": "Gallery",
+                                        "video": "Video",
+                                        "list": "List",
+                                        "table": "Table",
+                                        "quote": "Quote"
+                                    },
+                                    "default": "image",
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": [
+                                            "before_b",
+                                            "after_b"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "block_nth",
+                                    "type": "number",
+                                    "label": "Which one",
+                                    "description": "1 is the first of its kind.",
+                                    "min": 1,
+                                    "max": 50,
+                                    "default": 1,
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": [
+                                            "before_b",
+                                            "after_b"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "heading_nth",
+                                    "type": "number",
+                                    "label": "Which heading",
+                                    "description": "1 is the first of that level.",
+                                    "min": 1,
+                                    "max": 50,
+                                    "default": 1,
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": [
+                                            "before_h",
+                                            "after_h"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "heading_level",
+                                    "type": "number",
+                                    "label": "Heading level",
+                                    "min": 2,
+                                    "max": 6,
+                                    "default": 2,
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": [
+                                            "before_h",
+                                            "after_h"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "paragraph",
+                                    "type": "number",
+                                    "label": "Paragraph number",
+                                    "min": 1,
+                                    "max": 100,
+                                    "default": 2,
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": [
+                                            "after_p",
+                                            "before_p"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "count_from",
+                                    "type": "select",
+                                    "label": "Counted from",
+                                    "options": {
+                                        "start": "The start",
+                                        "end": "The end"
+                                    },
+                                    "default": "start",
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": [
+                                            "after_p",
+                                            "before_p"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "paragraph_step",
+                                    "type": "number",
+                                    "label": "Paragraphs between ads",
+                                    "min": 1,
+                                    "max": 50,
+                                    "default": 4,
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": "every_p"
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "item",
+                                    "type": "number",
+                                    "label": "Article number",
+                                    "description": "Never after the last one in a list.",
+                                    "min": 1,
+                                    "max": 100,
+                                    "default": 4,
+                                    "visibleWhen": {
+                                        "area": "lists",
+                                        "spot_lists": "after_i"
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "item_step",
+                                    "type": "number",
+                                    "label": "Articles between ads",
+                                    "min": 1,
+                                    "max": 50,
+                                    "default": 5,
+                                    "visibleWhen": {
+                                        "area": "lists",
+                                        "spot_lists": "every_i"
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "most",
+                                    "type": "number",
+                                    "label": "At most, on one page",
+                                    "description": "In lists, never more than 5.",
+                                    "min": 1,
+                                    "max": 10,
+                                    "default": 3,
+                                    "visibleWhen": {
+                                        "area": [
+                                            "article",
+                                            "lists"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "min_length",
+                                    "type": "number",
+                                    "label": "Skip paragraphs shorter than",
+                                    "description": "Characters. 0 counts every paragraph.",
+                                    "min": 0,
+                                    "max": 1000,
+                                    "default": 0,
+                                    "visibleWhen": {
+                                        "area": "article",
+                                        "spot_article": [
+                                            "after_p",
+                                            "before_p",
+                                            "every_p"
+                                        ]
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "lists",
+                                    "type": "multiselect",
+                                    "label": "On these lists",
+                                    "options": {
+                                        "latest": "Home and latest articles",
+                                        "terms": "Categories and tags",
+                                        "people": "Authors and dates",
+                                        "search": "Search results"
+                                    },
+                                    "default": [
+                                        "latest",
+                                        "terms",
+                                        "people"
+                                    ],
+                                    "visibleWhen": {
+                                        "area": "lists"
+                                    }
+                                },
+                                {
+                                    "key": "region",
+                                    "type": "region",
+                                    "label": "Region",
+                                    "description": "From the theme your site uses now.",
+                                    "visibleWhen": {
+                                        "area": "page",
+                                        "spot_page": "region"
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "region_side",
+                                    "type": "select",
+                                    "label": "Side",
+                                    "options": {
+                                        "after": "After it",
+                                        "before": "Before it"
+                                    },
+                                    "default": "after",
+                                    "visibleWhen": {
+                                        "area": "page",
+                                        "spot_page": "region"
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "id": "limits",
+                            "label": "Limit where it shows",
+                            "fields": [
+                                {
+                                    "key": "limit",
+                                    "type": "boolean",
+                                    "label": "Show it only in some places",
+                                    "description": "Off, it shows everywhere its place exists. An ad placed by hand shows where you put it, whatever this says.",
+                                    "default": false
+                                },
+                                {
+                                    "key": "types",
+                                    "type": "types",
+                                    "label": "Content types",
+                                    "description": "None chosen means all.",
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "languages",
+                                    "type": "multiselect",
+                                    "label": "Languages",
+                                    "description": "None chosen means all.",
+                                    "choices": "plugin",
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "only_categories",
+                                    "type": "terms",
+                                    "label": "Only in these categories",
+                                    "taxonomy": "category",
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "never_categories",
+                                    "type": "terms",
+                                    "label": "Never in these categories",
+                                    "taxonomy": "category",
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "only_tags",
+                                    "type": "terms",
+                                    "label": "Only with these tags",
+                                    "taxonomy": "tag",
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "never_tags",
+                                    "type": "terms",
+                                    "label": "Never with these tags",
+                                    "taxonomy": "tag",
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "only_paths",
+                                    "type": "textarea",
+                                    "label": "Only addresses that contain",
+                                    "description": "One on each line, such as /reviews/.",
+                                    "maxLength": 2000,
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "never_paths",
+                                    "type": "textarea",
+                                    "label": "Never addresses that contain",
+                                    "description": "One on each line, such as /sponsored/.",
+                                    "maxLength": 2000,
+                                    "visibleWhen": {
+                                        "limit": true
+                                    },
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "id": "when",
+                            "label": "When it shows",
+                            "side": true,
+                            "fields": [
+                                {
+                                    "key": "live",
+                                    "type": "boolean",
+                                    "label": "On",
+                                    "description": "Off, nobody sees it.",
+                                    "default": false
+                                },
+                                {
+                                    "key": "start",
+                                    "type": "datetime",
+                                    "label": "Start",
+                                    "description": "In your site’s time zone. Empty means no limit."
+                                },
+                                {
+                                    "key": "end",
+                                    "type": "datetime",
+                                    "label": "End"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "look",
+                            "label": "Look",
+                            "side": true,
+                            "fields": [
+                                {
+                                    "key": "devices",
+                                    "type": "multiselect",
+                                    "label": "Devices",
+                                    "description": "None ticked means all of them.",
+                                    "options": {
+                                        "desktop": "Desktop",
+                                        "tablet": "Tablet",
+                                        "mobile": "Phone"
+                                    },
+                                    "default": [
+                                        "desktop",
+                                        "tablet",
+                                        "mobile"
+                                    ]
+                                },
+                                {
+                                    "key": "alignment",
+                                    "type": "select",
+                                    "label": "Alignment",
+                                    "options": {
+                                        "none": "As the code sets it",
+                                        "left": "Left",
+                                        "center": "Center",
+                                        "right": "Right"
+                                    },
+                                    "default": "center"
+                                },
+                                {
+                                    "key": "space_above",
+                                    "type": "number",
+                                    "label": "Space above",
+                                    "description": "In pixels.",
+                                    "min": 0,
+                                    "max": 200,
+                                    "default": 24,
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                },
+                                {
+                                    "key": "space_below",
+                                    "type": "number",
+                                    "label": "Space below",
+                                    "description": "In pixels.",
+                                    "min": 0,
+                                    "max": 200,
+                                    "default": 24,
+                                    "layout": {
+                                        "width": "half"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "id": "notes",
+                            "label": "Private note",
+                            "side": true,
+                            "fields": [
+                                {
+                                    "key": "note",
+                                    "type": "textarea",
+                                    "label": "Note",
+                                    "description": "Such as who bought it. Only people who manage ads see this.",
+                                    "maxLength": 1000
+                                }
+                            ]
+                        }
+                    ],
+                    "statistics": {
+                        "blocks": [
+                            {
+                                "type": "figures",
+                                "id": "ad-totals",
+                                "empty": "Nothing counted yet. Counting is turned on under Settings.",
+                                "items": [
+                                    {
+                                        "id": "views",
+                                        "label": "Views",
+                                        "format": "number"
+                                    },
+                                    {
+                                        "id": "clicks",
+                                        "label": "Clicks",
+                                        "format": "number"
+                                    },
+                                    {
+                                        "id": "rate",
+                                        "label": "Click rate",
+                                        "format": "percent"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "chart",
+                                "id": "ad-daily",
+                                "label": "Views and clicks",
+                                "kind": "line",
+                                "series": [
+                                    {
+                                        "id": "views",
+                                        "label": "Views"
+                                    },
+                                    {
+                                        "id": "clicks",
+                                        "label": "Clicks"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
     },
     "routes": [
         {
@@ -1041,8 +2203,7 @@
             "handler": "KraftySprouts\\AdPlacr\\Stats\\TrackRoute",
             "verify": {
                 "kind": "custom",
-                "class": "KraftySprouts\\AdPlacr\\Stats\\BeaconCheck",
-                "secret": "tracking_key"
+                "class": "KraftySprouts\\AdPlacr\\Stats\\BeaconCheck"
             },
             "maxBody": 2048,
             "throttle": 120
@@ -1064,21 +2225,44 @@
             "key": "prune",
             "label": "Remove old ad statistics",
             "tries": 1
+        },
+        {
+            "key": "dates",
+            "label": "Start and end ads on time",
+            "tries": 1
+        },
+        {
+            "key": "move-old-ads",
+            "label": "Bring ads over from an older version",
+            "tries": 1
         }
     ],
     "schedules": [
         {
             "job": "prune",
             "every": "day"
+        },
+        {
+            "job": "dates",
+            "every": "fifteen-minutes"
+        },
+        {
+            "job": "move-old-ads",
+            "every": "week"
         }
     ],
     "owns": {
         "tables": [
             "adplacr_daily",
-            "adplacr_live"
+            "adplacr_live",
+            "adplacr_ads",
+            "adplacr_counts",
+            "adplacr_cards",
+            "adplacr_moved"
         ]
     },
     "hooks": [
-        "SettingsChanged"
-    ]
+        "CardsSaved"
+    ],
+    "adminApi": 1
 }

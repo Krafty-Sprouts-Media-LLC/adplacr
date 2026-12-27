@@ -5,140 +5,51 @@ declare(strict_types=1);
 namespace KraftySprouts\AdPlacr\Settings;
 
 /**
- * The plugin's settings as they are declared in teme-plugin.json: four global ones, then
- * the same set of fields for each ad slot. `build/manifest.php` writes this list into the
- * manifest, and a test keeps the two equal.
+ * The settings that apply to every ad, as teme-plugin.json declares them. `build/manifest.php` writes them
+ * into the manifest, and a test keeps the two equal.
  */
 final class Declaration
 {
-    /** How many ad slots the settings screen offers (DECISIONS D-05). */
-    public const int SLOTS = 5;
+    /** @return list<array<string, mixed>> */
+    public static function sections(): array
+    {
+        return [
+            ['id' => 'screens', 'label' => 'Screen sizes', 'description' => 'Everything about one ad is on that ad’s own page.'],
+            ['id' => 'statistics', 'label' => 'Statistics'],
+            ['id' => 'label', 'label' => 'Label'],
+        ];
+    }
 
-    /** The secret setting the statistics address names as its verification secret (FINDINGS F-15). */
-    public const string TRACKING_KEY = 'tracking_key';
-
-    /** Position choices, by the value stored; the first is the default. */
-    public const array POSITIONS = [
-        'after_paragraph' => 'After paragraph number',
-        'before_paragraph' => 'Before paragraph number',
-        'before_content' => 'Before the article',
-        'after_content' => 'After the article',
-        'every_paragraphs' => 'After every few paragraphs',
-        'before_heading' => 'Before a heading',
-        'after_heading' => 'After a heading',
-        'near_end' => 'Near the end (before the last paragraph)',
-    ];
-
-    /**
-     * @return list<array<string, mixed>>
-     */
+    /** @return list<array<string, mixed>> */
     public static function settings(): array
     {
-        $settings = [
-            self::setting('mobile_breakpoint', 'number', 'Mobile breakpoint', 'Screens narrower than this many pixels get the mobile ad code. WordPress Ad Placr used 782.', [
-                'default' => 782, 'min' => 200, 'max' => 1024, 'unit' => 'px',
-            ]),
-            self::setting('tablet_breakpoint', 'number', 'Tablet breakpoint', 'Screens wider than the mobile breakpoint and narrower than this are tablets. Keep it above the mobile value.', [
-                'default' => 1024, 'min' => 201, 'max' => 1600, 'unit' => 'px',
-            ]),
-            self::setting('analytics_enabled', 'boolean', 'Count impressions and clicks', 'Off by default. When on, the plugin counts how often each ad is seen and clicked, per day. No personal information is kept.', [
-                'default' => false,
-            ]),
-            self::setting('retention_days', 'select', 'Keep statistics for', 'Daily counts older than this are removed automatically.', [
-                'default' => '90',
-                'options' => ['30' => '30 days', '60' => '60 days', '90' => '90 days', '180' => '180 days', '365' => '365 days'],
-            ]),
-            self::setting(self::TRACKING_KEY, 'secret', 'Statistics key', 'Teme requires a key behind every public address that receives data. Ad Placr does not use its value; you can leave it empty.', []),
-        ];
-
-        for ($n = 1; $n <= self::SLOTS; $n++) {
-            array_push($settings, ...self::slot($n));
-        }
-
-        return $settings;
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private static function slot(int $n): array
-    {
-        $p = "ad{$n}_";
-        $of = "Ad {$n}: ";
-
         return [
-            self::setting($p.'name', 'text', $of.'name', 'A name only you see, so you can tell your ads apart.', ['default' => '', 'maxLength' => 80]),
-            self::setting($p.'status', 'select', $of.'status', 'An ad is shown only while it is Active and has ad code.', [
-                'default' => 'paused', 'options' => ['paused' => 'Paused', 'active' => 'Active'],
-            ]),
-            self::setting($p.'position', 'select', $of.'where it appears', 'Where in the article the ad is placed. Only paragraphs and headings at the top level of the article count, never ones inside a list, quote or table.', [
-                'default' => 'after_paragraph', 'options' => self::POSITIONS,
-            ]),
-            self::setting($p.'paragraph', 'number', $of.'paragraph number', 'Used by "After paragraph number", "Before paragraph number" and "After every few paragraphs" (then it is the step).', [
-                'default' => 1, 'min' => 1, 'max' => 100,
-            ]),
-            self::setting($p.'repeat_max', 'number', $of.'most repeats', 'Used by "After every few paragraphs": the most times the ad is repeated in one article. Teme never repeats more than 10 times.', [
-                'default' => 3, 'min' => 1, 'max' => 10,
-            ]),
-            self::setting($p.'heading_level', 'number', $of.'heading level', 'Used by the heading locations: 2 means an h2 heading.', [
-                'default' => 2, 'min' => 1, 'max' => 6,
-            ]),
-            self::setting($p.'heading_nth', 'number', $of.'which heading', 'Used by the heading locations: 1 means the first heading of that level.', [
-                'default' => 1, 'min' => 1, 'max' => 50,
-            ]),
-            self::code($p.'code', $of.'ad code', 'The code from your ad network. After saving, allow the websites it loads from and approve any script written inside it, below this box. Until then browsers may block the ad.'),
-            self::code($p.'mobile_code', $of.'mobile ad code', 'Optional. Shown instead of the ad code on screens under the mobile breakpoint.'),
-            self::setting($p.'alignment', 'select', $of.'alignment', 'Where the ad sits in the column. "None" leaves the ad code as it is.', [
-                'default' => 'none', 'options' => ['none' => 'None', 'left' => 'Left', 'center' => 'Center', 'right' => 'Right'],
-            ]),
-            self::setting($p.'devices', 'multiselect', $of.'show on', 'The screen sizes the ad is shown on. Choose none to show on all.', [
-                'default' => ['desktop', 'tablet', 'mobile'],
-                'options' => ['desktop' => 'Desktop', 'tablet' => 'Tablet', 'mobile' => 'Mobile'],
-            ]),
-            self::setting($p.'types', 'text', $of.'content types', 'Show only in these content types, separated by commas, such as post, page. Leave empty to show in all.', [
-                'default' => '', 'example' => 'post, page',
-            ]),
-            self::setting($p.'terms', 'text', $of.'categories and tags', 'Show only in articles that have one of these terms, as taxonomy:id separated by commas. Leave empty to show in all.', [
-                'default' => '', 'example' => 'category:01H8XYZ, tag:01H8ABC',
-            ]),
-            self::setting($p.'languages', 'text', $of.'languages', 'Show only in articles in these languages, such as en, fr. Leave empty to show in all.', [
-                'default' => '', 'example' => 'en, fr',
-            ]),
-            self::setting($p.'start', 'text', $of.'start', 'Do not show before this date and time, in the site\'s time zone. Leave empty to start at once.', [
-                'default' => '', 'example' => '2026-12-01 09:00',
-            ]),
-            self::setting($p.'end', 'text', $of.'end', 'Do not show after this date and time, in the site\'s time zone. Leave empty to never end.', [
-                'default' => '', 'example' => '2026-12-31 23:59',
-            ]),
-            self::code($p.'code_b', $of.'version B ad code', 'Optional. A second version of the ad. Each time the page is drawn, one version is chosen by its weight.'),
-            self::code($p.'mobile_code_b', $of.'version B mobile ad code', 'Optional mobile code for version B.'),
-            self::setting($p.'weight_a', 'number', $of.'version A weight', 'How often version A is chosen. 3 and 1 means 75% and 25%.', [
-                'default' => 1, 'min' => 1, 'max' => 100,
-            ]),
-            self::setting($p.'weight_b', 'number', $of.'version B weight', 'How often version B is chosen.', [
-                'default' => 1, 'min' => 1, 'max' => 100,
-            ]),
+            [
+                'key' => 'mobile_breakpoint', 'type' => 'number', 'label' => 'Phones, up to', 'section' => 'screens',
+                'description' => 'Screens this wide or narrower are phones, and get an ad’s code for phones.',
+                'default' => 782, 'min' => 200, 'max' => 1024, 'unit' => 'px', 'layout' => ['width' => 'half'],
+            ],
+            [
+                'key' => 'tablet_breakpoint', 'type' => 'number', 'label' => 'Tablets, up to', 'section' => 'screens',
+                'description' => 'Anything wider is a desktop. Keep it above the phone width.',
+                'default' => 1024, 'min' => 201, 'max' => 1600, 'unit' => 'px', 'layout' => ['width' => 'half'],
+            ],
+            [
+                'key' => 'analytics_enabled', 'type' => 'boolean', 'label' => 'Count views and clicks', 'section' => 'statistics',
+                'description' => 'Kept on your own site as daily totals. Nothing about who saw an ad.', 'default' => false,
+            ],
+            [
+                'key' => 'retention_days', 'type' => 'select', 'label' => 'Keep them for', 'section' => 'statistics',
+                'description' => 'Older counts are removed by themselves.', 'default' => '90',
+                'options' => ['30' => '30 days', '60' => '60 days', '90' => '90 days', '180' => '180 days', '365' => '1 year'],
+                'visibleWhen' => ['analytics_enabled' => true],
+            ],
+            [
+                'key' => 'label_text', 'type' => 'text', 'label' => 'Words above each ad', 'section' => 'label',
+                'description' => 'Leave it empty to show none. Teme labels the ads that are stuck to the screen itself.',
+                'default' => 'Advertisement', 'maxLength' => 40,
+            ],
+            ...OldSlots::declared('screens'),
         ];
-    }
-
-    /**
-     * A box for ad code. `scripts` makes Teme draw its own controls under it, where a person who may change
-     * site code allows the websites the ad loads from and approves its inline scripts.
-     *
-     * @return array<string, mixed>
-     */
-    private static function code(string $key, string $label, string $description): array
-    {
-        return self::setting($key, 'code', $label, $description, ['default' => '', 'scripts' => true]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $more
-     *
-     * @return array<string, mixed>
-     */
-    private static function setting(string $key, string $type, string $label, string $description, array $more = []): array
-    {
-        return ['key' => $key, 'type' => $type, 'label' => $label, 'description' => $description] + $more;
     }
 }

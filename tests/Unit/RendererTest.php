@@ -2,78 +2,57 @@
 
 declare(strict_types=1);
 
+use KraftySprouts\AdPlacr\Ads\Look;
 use KraftySprouts\AdPlacr\Ads\Renderer;
 
 /**
- * The HTML for slot 1 with these fields, drawn with the first version.
- *
  * @param  array<string, mixed>  $over
  */
-function drawn(array $over = [], int $mobile = 782, int $tablet = 1024): string
+function drawn(array $over = [], Look $look = new Look): string
 {
-    $ad = loadAds(slot1($over))[0];
+    $ad = ad($over);
 
-    return (new Renderer($mobile, $tablet))->render($ad, $ad->versions[0]);
+    return (new Renderer($look))->render($ad, $ad->versions[0]);
 }
 
-it('wraps the ad in a div named for the plugin, carrying the slot and version for statistics', function (): void {
-    $html = drawn(['code' => '<ins class="x">ad</ins>']);
-
-    expect($html)->toContain('<div id="adplacr-ad-1" class="adplacr adplacr-pos-after_paragraph"')
-        ->and($html)->toContain('data-ad-id="1"')
-        ->and($html)->toContain('data-version-id="1a"');
+it('puts the code in a wrapper that names the ad and version, exactly as written, with no style it doesn\'t need', function (): void {
+    expect(drawn(['versions' => [['code' => '<ins class="x" data-y="1"></ins>']]]))
+        ->toBe('<div class="adplacr adplacr-ad-1 adplacr-pos-after_p" data-ad-id="1" data-version-id="a"><div class="adplacr__slot adplacr__slot--all"><ins class="x" data-y="1"></ins></div></div>');
 });
 
-it('puts the ad code inside one slot, exactly as written', function (): void {
-    $html = drawn(['code' => '<ins class="adsbygoogle" data-x="1"></ins>']);
-
-    expect($html)->toContain('<div class="adplacr__slot adplacr__slot--all"><ins class="adsbygoogle" data-x="1"></ins></div>');
+it('uses no id, since an ad every few paragraphs is on the page several times', function (): void {
+    expect(drawn(['spot_article' => 'every_p', 'devices' => ['desktop'], 'alignment' => 'center']))->not->toContain(' id=');
 });
 
-it('writes two slots and switches them with CSS when there is mobile code', function (): void {
-    $html = drawn(['code' => 'DESK', 'mobile_code' => 'MOB']);
-
-    expect($html)->toContain('<div class="adplacr__slot adplacr__slot--universal">DESK</div>')
-        ->and($html)->toContain('<div class="adplacr__slot adplacr__slot--mobile">MOB</div>')
-        ->and($html)->toContain('@media (max-width:782px){#adplacr-ad-1 .adplacr__slot--universal{display:none!important}')
-        ->and($html)->toContain('@media (min-width:783px){#adplacr-ad-1 .adplacr__slot--mobile{display:none!important}');
+it('switches to the code for phones with CSS', function (): void {
+    expect(drawn(['versions' => [['code' => 'DESK', 'own_mobile' => true, 'mobile_code' => 'MOB']]]))
+        ->toContain('adplacr__slot--universal">DESK<')->toContain('adplacr__slot--mobile">MOB<')
+        ->toContain('@media (max-width:782px){.adplacr-ad-1 .adplacr__slot--universal{display:none!important}')
+        ->toContain('@media (min-width:783px){.adplacr-ad-1 .adplacr__slot--mobile{display:none!important}');
 });
 
-it('writes no CSS at all for a plain ad shown on every device', function (): void {
-    expect(drawn(['code' => 'x']))->not->toContain('<style');
+it('hides the ad on the devices left out, by media query and not by sniffing', function (): void {
+    expect(drawn(['devices' => ['desktop', 'tablet']]))->toContain('@media (max-width:782px){.adplacr-ad-1{display:none!important}}')
+        ->and(drawn(['devices' => ['desktop', 'mobile']]))->toContain('@media (min-width:783px) and (max-width:1024px){.adplacr-ad-1{')
+        ->and(drawn(['devices' => ['mobile']]))->toContain('@media (min-width:1025px){.adplacr-ad-1{');
 });
 
-it('hides the ad on a device that is not chosen, by media query and not by sniffing', function (): void {
-    $noMobile = drawn(['devices' => ['desktop', 'tablet']]);
-    $noTablet = drawn(['devices' => ['desktop', 'mobile']]);
-    $noDesktop = drawn(['devices' => ['tablet', 'mobile']]);
+it('adds the label, escaped, the alignment and the space around', function (): void {
+    $html = drawn(['alignment' => 'center', 'space_above' => 24, 'space_below' => 8], new Look(label: 'Ads & <b>'));
 
-    expect($noMobile)->toContain('@media (max-width:782px){#adplacr-ad-1{display:none!important}}')
-        ->and($noTablet)->toContain('@media (min-width:783px) and (max-width:1024px){#adplacr-ad-1{display:none!important}}')
-        ->and($noDesktop)->toContain('@media (min-width:1025px){#adplacr-ad-1{display:none!important}}');
+    expect($html)->toContain('<p class="adplacr__label">Ads &amp; &lt;b&gt;</p>')->toContain('adplacr-align--center')
+        ->toContain('style="margin-top:24px;margin-bottom:8px;"');
 });
 
-it('uses the breakpoints it is given, and keeps tablet above mobile', function (): void {
-    $html = drawn(['devices' => ['desktop']], mobile: 600, tablet: 900);
-    $inverted = drawn(['devices' => ['desktop']], mobile: 800, tablet: 500);
-
-    expect($html)->toContain('(max-width:600px)')->and($html)->toContain('(min-width:601px) and (max-width:900px)')
-        ->and($inverted)->toContain('(min-width:801px) and (max-width:801px)');
+it('gives code for the head as it is, with nothing around it', function (): void {
+    expect(drawn(['area' => 'page', 'spot_page' => 'head', 'versions' => [['code' => '<meta name="x" content="y">']]], new Look(label: 'Ad', counting: true)))->toBe('<meta name="x" content="y">');
 });
 
-it('wraps the ad for alignment only when one is chosen', function (): void {
-    expect(drawn(['alignment' => 'none']))->not->toContain('adplacr-align')
-        ->and(drawn(['alignment' => 'center']))->toContain('<div class="adplacr-align adplacr-align--center">')
-        ->and(drawn(['alignment' => 'center']))->toContain('.adplacr-align--center{justify-content:center}');
+it('brings the counting script only while counting is on', function (): void {
+    expect(drawn([], new Look(counting: true)))->toContain('<script src="/adplacr/tracking.js" defer></script>')->and(drawn())->not->toContain('tracking.js');
 });
 
-it('names the location in the class so a theme can style it', function (): void {
-    expect(drawn(['position' => 'near_end']))->toContain('adplacr-pos-near_end');
-});
-
-it('names each slot differently so several ads never share an id or a rule', function (): void {
-    $values = ['ad2_status' => 'active', 'ad2_code' => 'two'] + slot1();
-    $two = loadAds($values)[1];
-
-    expect((new Renderer(782, 1024))->render($two, $two->versions[0]))->toContain('id="adplacr-ad-2"')->toContain('data-ad-id="2"');
+it('keeps the tablet width above the phone width', function (): void {
+    expect(Look::from(['mobile_breakpoint' => 900, 'tablet_breakpoint' => 500])->tabletMax)->toBe(901)
+        ->and(Look::from([])->mobileMax)->toBe(782);
 });

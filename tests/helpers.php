@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use KraftySprouts\AdPlacr\Ads\Ad;
-use KraftySprouts\AdPlacr\Ads\Ads;
-use KraftySprouts\AdPlacr\Settings\Declaration;
+use KraftySprouts\AdPlacr\Ads\PageBeingDrawn;
 use Teme\Contracts\Insertions\ArticleFacts;
+use Teme\Contracts\Insertions\PageFacts;
 
 /**
  * Test helpers, loaded by tests/bootstrap.php. They live here, not in a Pest.php, because Pest reads
@@ -13,49 +13,45 @@ use Teme\Contracts\Insertions\ArticleFacts;
  */
 
 /**
- * Every declared setting at its default: what Teme's settings reader answers before anyone saves.
+ * What the form saves for an ad with some code, after paragraph 2, with these values replaced.
+ *
+ * @param  array<string, mixed>  $over
  *
  * @return array<string, mixed>
  */
-function savedDefaults(): array
+function adData(array $over = []): array
 {
-    return array_column(Declaration::settings(), 'default', 'key');
+    return $over + ['area' => 'article', 'spot_article' => 'after_p', 'paragraph' => 2, 'versions' => [['code' => '<ins>ad</ins>', 'own_mobile' => false, 'weight' => 50]]];
 }
 
 /**
- * The settings with slot 1 Active, carrying some code, and these fields of it replaced.
- *
- * @param  array<string, mixed>  $over  field name without the `ad1_` prefix => value
- *
- * @return array<string, mixed>
+ * @param  array<string, mixed>  $over
  */
-function slot1(array $over = []): array
+function ad(array $over = [], int $id = 1): Ad
 {
-    $values = savedDefaults();
-
-    foreach ($over + ['status' => 'active', 'code' => '<ins>ad</ins>'] as $field => $value) {
-        $values["ad1_{$field}"] = $value;
-    }
-
-    return $values;
+    return Ad::from($id, "Ad {$id}", adData($over)) ?? throw new RuntimeException('These values make no ad.');
 }
 
 /**
- * What Teme tells a contributor about an article.
- *
  * @param  array<string, list<string>>  $terms  term ids by taxonomy
  */
-function article(string $type = 'post', string $language = 'en', array $terms = [], int $paragraphs = 8): ArticleFacts
+function article(string $type = 'post', string $language = 'en', array $terms = [], string $path = '/a-story/'): ArticleFacts
 {
-    return new ArticleFacts('01ARTICLE', $type, $terms, $language, ['u1'], 400, $paragraphs);
+    return new ArticleFacts('01ARTICLE', $type, $terms, $language, ['u1'], 400, 8, $path);
 }
 
 /**
- * @param  array<string, mixed>  $values
- *
- * @return list<Ad>
+ * @param  array<string, list<string>>  $terms
  */
-function loadAds(array $values): array
+function pageOf(string $kind, array $terms = [], string $path = '/'): PageFacts
 {
-    return Ads::fromSettings($values, new DateTimeZone('UTC'));
+    return new PageFacts($kind, $path, 'en', $kind === 'article' ? 'post' : null, null, $terms, [], 1);
+}
+
+/**
+ * @param  array<string, mixed>  $rules
+ */
+function allowed(array $rules, ?ArticleFacts $article = null): bool
+{
+    return ad(['limit' => true] + $rules)->rules->allow(PageBeingDrawn::article($article ?? article()));
 }

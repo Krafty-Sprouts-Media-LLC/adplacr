@@ -5,56 +5,59 @@ declare(strict_types=1);
 namespace KraftySprouts\AdPlacr\Ads;
 
 use Closure;
-use DateTimeZone;
 use Teme\Contracts\Insertions\ArticleFacts;
 use Teme\Contracts\Insertions\Insertion;
+use Teme\Contracts\Insertions\PageFacts;
+use Teme\Contracts\Insertions\PageInsertion;
 
 /**
- * Turns the plugin's settings and one article into the insertions Teme should draw there: the Active ads
- * whose rules fit the article, each with the version chosen for this draw.
+ * Turns the ads that are on into what Teme should draw on one page: those whose rules fit it, each with
+ * the version chosen for this draw.
  */
 final class Placer
 {
-    private const int DEFAULT_MOBILE = 782;
-
-    private const int DEFAULT_TABLET = 1024;
-
     /**
-     * @param  array<string, mixed>  $values  the plugin's settings group
-     * @param  int  $now  Unix time, for the schedule
+     * @param  list<Ad>  $ads
      * @param  Closure(int): int|null  $roll  see Chooser::choose()
      *
-     * @return list<Insertion> in slot order
+     * @return list<Insertion>
      */
-    public static function insertionsFor(array $values, DateTimeZone $siteZone, ArticleFacts $article, int $now, ?Closure $roll = null): array
+    public static function article(array $ads, Look $look, ArticleFacts $article, ?Closure $roll = null): array
     {
-        $renderer = new Renderer(
-            self::breakpoint($values['mobile_breakpoint'] ?? null, self::DEFAULT_MOBILE),
-            self::breakpoint($values['tablet_breakpoint'] ?? null, self::DEFAULT_TABLET),
-        );
+        $page = PageBeingDrawn::article($article);
         $insertions = [];
-        $counting = ($values['analytics_enabled'] ?? false) === true;
 
-        foreach (Ads::fromSettings($values, $siteZone) as $ad) {
-            if (! Targeting::matches($ad, $article, $now)) {
-                continue;
+        foreach ($ads as $ad) {
+            $at = Placement::inArticle($ad);
+
+            if ($at !== null && $ad->rules->allow($page)) {
+                $insertions[] = new Insertion('adplacr.ad-'.$ad->id, $at, (new Renderer($look))->render($ad, Chooser::choose($ad, $roll)));
             }
-
-            $html = $renderer->render($ad, Chooser::choose($ad, $roll));
-
-            // The reporting script goes in with the first ad only, so a page with several ads loads it once.
-            if ($counting && $insertions === []) {
-                $html .= '<script src="/adplacr/tracking.js" defer></script>';
-            }
-
-            $insertions[] = new Insertion('adplacr.ad-'.$ad->slot, Placement::for($ad), $html);
         }
 
         return $insertions;
     }
 
-    private static function breakpoint(mixed $value, int $default): int
+    /**
+     * @param  list<Ad>  $ads
+     * @param  Closure(int): int|null  $roll
+     *
+     * @return list<PageInsertion>
+     */
+    public static function page(array $ads, Look $look, PageFacts $facts, ?Closure $roll = null): array
     {
-        return is_int($value) || (is_string($value) && is_numeric($value)) ? (int) $value : $default;
+        $page = PageBeingDrawn::page($facts);
+        $insertions = [];
+
+        foreach ($ads as $ad) {
+            $at = Placement::onPage($ad, $facts->kind, $look->mobileMax);
+
+            if ($at !== null && $ad->rules->allow($page)) {
+                $html = (new Renderer($look))->render($ad, Chooser::choose($ad, $roll), $ad->area !== 'fixed');
+                $insertions[] = new PageInsertion('adplacr.page-'.$ad->id, $at, $html);
+            }
+        }
+
+        return $insertions;
     }
 }

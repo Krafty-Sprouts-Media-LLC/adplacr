@@ -2,80 +2,63 @@
 
 declare(strict_types=1);
 
+use KraftySprouts\AdPlacr\Admin\AdForm;
+use KraftySprouts\AdPlacr\Ads\Ad;
 use KraftySprouts\AdPlacr\Settings\Declaration;
+use KraftySprouts\AdPlacr\Settings\OldSlots;
 
-const MANIFEST_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'multiselect', 'url', 'urls', 'email', 'secret', 'color', 'code'];
-
-/**
- * @return array<string, array<string, mixed>> the declared settings, by key
- */
-function declared(): array
+/** @return array<string, mixed> */
+function manifest(): array
 {
-    $byKey = [];
-
-    foreach (Declaration::settings() as $setting) {
-        $byKey[$setting['key']] = $setting;
-    }
-
-    return $byKey;
+    return json_decode((string) file_get_contents(dirname(__DIR__, 2).'/teme-plugin.json'), true, flags: JSON_THROW_ON_ERROR);
 }
 
-it('declares the four global settings of the WordPress plugin with its bounds', function (): void {
-    $s = declared();
-
-    expect($s['mobile_breakpoint'])->toMatchArray(['type' => 'number', 'default' => 782, 'min' => 200, 'max' => 1024])
-        ->and($s['tablet_breakpoint'])->toMatchArray(['type' => 'number', 'default' => 1024, 'min' => 201, 'max' => 1600])
-        ->and($s['analytics_enabled'])->toMatchArray(['type' => 'boolean', 'default' => false])
-        ->and($s['retention_days'])->toMatchArray(['type' => 'select', 'default' => '90'])
-        ->and(array_map('strval', array_keys($s['retention_days']['options'])))->toBe(['30', '60', '90', '180', '365']);
+it('keeps teme-plugin.json in step with what the classes declare', function (): void {
+    expect(manifest()['contributes']['settings'])->toBe(Declaration::settings())
+        ->and(manifest()['contributes']['area']['records'][0]['sections'])->toBe(AdForm::sections());
 });
 
-it('declares five ad slots, each Paused until someone turns it on', function (): void {
-    $s = declared();
+it('offers on the form exactly the spots an ad knows', function (): void {
+    $fields = array_column(array_merge(...array_column(AdForm::sections(), 'fields')), null, 'key');
 
-    foreach ([1, 2, 3, 4, 5] as $n) {
-        expect($s["ad{$n}_status"])->toMatchArray(['type' => 'select', 'default' => 'paused'])
-            ->and($s["ad{$n}_status"]['options'])->toBe(['paused' => 'Paused', 'active' => 'Active']);
-    }
+    expect(array_keys($fields['area']['options']))->toEqualCanonicalizing(array_keys(Ad::SPOTS));
 
-    expect($s)->not->toHaveKey('ad6_status');
-});
-
-it('gives every slot the same fields, so no slot can be set up with less', function (): void {
-    $s = declared();
-    $fields = fn (int $n): array => array_map(
-        fn (string $key): string => substr($key, strlen("ad{$n}_")),
-        array_values(array_filter(array_keys($s), fn (string $key): bool => str_starts_with($key, "ad{$n}_"))),
-    );
-
-    expect($fields(1))->toContain('name', 'status', 'position', 'paragraph', 'code', 'mobile_code', 'alignment', 'devices', 'types', 'terms', 'languages', 'start', 'end', 'code_b', 'mobile_code_b', 'weight_a', 'weight_b');
-
-    foreach ([2, 3, 4, 5] as $n) {
-        expect($fields($n))->toBe($fields(1));
-    }
-});
-
-it('declares every ad code field as code whose scripts a person may approve', function (): void {
-    $s = declared();
-
-    foreach (range(1, Declaration::SLOTS) as $n) {
-        foreach (['code', 'mobile_code', 'code_b', 'mobile_code_b'] as $field) {
-            expect($s["ad{$n}_{$field}"])->toMatchArray(['type' => 'code', 'scripts' => true, 'default' => '']);
+    foreach (Ad::SPOTS as $area => $spots) {
+        if ($area !== 'hand') {
+            expect(array_keys($fields["spot_{$area}"]['options']))->toBe($spots);
         }
     }
+
+    expect(array_keys($fields['block']['options']))->toBe(Ad::BLOCKS);
 });
 
-it('only uses what the manifest allows: key pattern, type list and a label and description', function (): void {
-    foreach (Declaration::settings() as $setting) {
-        expect($setting['key'])->toMatch('/^[a-z][a-z0-9_]{1,40}$/')
-            ->and($setting['type'])->toBeIn(MANIFEST_TYPES)
-            ->and($setting['label'])->not->toBe('')
-            ->and($setting['description'])->not->toBe('');
+it('shows five settings, and none of the ones kept from 0.2.0', function (): void {
+    $shown = array_filter(Declaration::settings(), fn (array $s): bool => ($s['visibleWhen'] ?? []) !== ['mobile_breakpoint' => -1]);
+
+    expect(array_column($shown, 'key'))->toBe(['mobile_breakpoint', 'tablet_breakpoint', 'analytics_enabled', 'retention_days', 'label_text']);
+});
+
+it('has every picture and script the manifest names', function (): void {
+    $json = json_encode(manifest(), JSON_UNESCAPED_SLASHES);
+    preg_match_all('#"((?:art|dist)/[^"]+)"#', (string) $json, $files);
+
+    expect($files[1])->toHaveCount(7);
+
+    foreach ($files[1] as $file) {
+        expect(dirname(__DIR__, 2).'/'.$file)->toBeFile();
     }
 });
 
-it('keeps teme-plugin.json in step with the declaration', function (): void {
-    $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/teme-plugin.json'), true, flags: JSON_THROW_ON_ERROR);
+it('reads an ad of 0.2.0 as the new form stores it', function (): void {
+    $ads = OldSlots::ads([
+        'ad1_name' => ' Top ', 'ad1_status' => 'active', 'ad1_position' => 'every_paragraphs', 'ad1_paragraph' => 3, 'ad1_repeat_max' => 4,
+        'ad1_code' => 'A', 'ad1_code_b' => 'B', 'ad1_mobile_code_b' => 'BM', 'ad1_weight_a' => 3, 'ad1_terms' => 'category:abc, tag:t, other:x', 'ad1_types' => 'Post', 'ad1_devices' => ['mobile'],
+        'ad2_status' => 'active', 'ad2_code' => ' ', 'ad3_code' => 'C',
+    ]);
 
-    expect($manifest['contributes']['settings'])->toBe(Declaration::settings());
+    expect(array_keys($ads))->toBe([1, 3])
+        ->and($ads[1]['name'])->toBe('Top')->and($ads[1]['live'])->toBeTrue()
+        ->and($ads[1]['data'])->toMatchArray(['spot_article' => 'every_p', 'paragraph_step' => 3, 'most' => 4, 'limit' => true, 'types' => ['post'], 'only_categories' => ['abc'], 'only_tags' => ['t'], 'devices' => ['mobile']])
+        ->and($ads[1]['data']['versions'])->toBe([['code' => 'A', 'own_mobile' => false, 'mobile_code' => '', 'weight' => 3], ['code' => 'B', 'own_mobile' => true, 'mobile_code' => 'BM', 'weight' => 1]])
+        ->and($ads[3])->toMatchArray(['name' => 'Ad 3', 'live' => false]);
 });

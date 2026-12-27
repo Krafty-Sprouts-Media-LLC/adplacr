@@ -5,6 +5,13 @@
 (function () {
     'use strict';
 
+    /* Every ad brings this script, so only the first copy on a page does anything. */
+    if (window.adplacrTracking) {
+        return;
+    }
+
+    window.adplacrTracking = true;
+
     var adplacrUrl = '/adplacr/track';
     var adplacrSelector = '.adplacr[data-ad-id][data-version-id]';
 

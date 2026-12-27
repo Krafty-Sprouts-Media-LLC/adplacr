@@ -3,49 +3,96 @@
 declare(strict_types=1);
 
 /**
- * Writes the generated parts of teme-plugin.json: the capabilities, public routes, jobs, owned tables,
- * Tools link and settings. The identity keys (name, code, version, ...) stay as they are in the file.
- * Run `php build/manifest.php` after changing this file or src/Settings/Declaration.php; a test fails
- * if the file is out of date.
+ * Writes the generated parts of teme-plugin.json: everything but the identity keys (name, code, version,
+ * requires, author and the like), which stay as they are in the file. Run `php build/manifest.php` after
+ * changing this file, src/Settings or src/Admin/AdForm.php; a test fails if the file is out of date.
  */
+foreach (['Ads/Read', 'Ads/Version', 'Ads/Rules', 'Ads/Ad', 'Settings/OldSlots', 'Settings/Declaration', 'Admin/AdForm'] as $class) {
+    require_once dirname(__DIR__)."/src/{$class}.php";
+}
 
-require dirname(__DIR__).'/src/Settings/Declaration.php';
-
+use KraftySprouts\AdPlacr\Admin\AdForm;
 use KraftySprouts\AdPlacr\Settings\Declaration;
 
 $path = dirname(__DIR__).'/teme-plugin.json';
 $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+$namespace = 'KraftySprouts\\AdPlacr\\';
 
-$manifest['capabilities'] = ['content.insert', 'routes.public', 'jobs'];
-
+$manifest['capabilities'] = ['content.insert', 'pages.insert', 'routes.public', 'jobs', 'admin.code'];
+$manifest['adminApi'] = 1;
 $manifest['routes'] = [
     [
-        'id' => 'track',
-        'method' => 'POST',
-        'path' => '/{code}/track',
-        'handler' => 'KraftySprouts\\AdPlacr\\Stats\\TrackRoute',
-        'verify' => ['kind' => 'custom', 'class' => 'KraftySprouts\\AdPlacr\\Stats\\BeaconCheck', 'secret' => Declaration::TRACKING_KEY],
-        'maxBody' => 2048,
-        'throttle' => 120,
+        'id' => 'track', 'method' => 'POST', 'path' => '/{code}/track', 'handler' => $namespace.'Stats\\TrackRoute',
+        'verify' => ['kind' => 'custom', 'class' => $namespace.'Stats\\BeaconCheck'], 'maxBody' => 2048, 'throttle' => 120,
     ],
     [
-        'id' => 'script',
-        'method' => 'GET',
-        'path' => '/{code}/tracking.js',
-        'handler' => 'KraftySprouts\\AdPlacr\\Stats\\TrackingScript',
+        'id' => 'script', 'method' => 'GET', 'path' => '/{code}/tracking.js', 'handler' => $namespace.'Stats\\TrackingScript',
         'cache' => ['query' => [], 'varyAccept' => false, 'lifetime' => 3600],
     ],
 ];
+$manifest['jobs'] = [
+    ['key' => 'prune', 'label' => 'Remove old ad statistics', 'tries' => 1],
+    ['key' => 'dates', 'label' => 'Start and end ads on time', 'tries' => 1],
+    ['key' => 'move-old-ads', 'label' => 'Bring ads over from an older version', 'tries' => 1],
+];
+$manifest['schedules'] = [['job' => 'prune', 'every' => 'day'], ['job' => 'dates', 'every' => 'fifteen-minutes'], ['job' => 'move-old-ads', 'every' => 'week']];
+$manifest['owns'] = ['tables' => ['adplacr_daily', 'adplacr_live', 'adplacr_ads', 'adplacr_counts', 'adplacr_cards', 'adplacr_moved']];
+$manifest['hooks'] = ['CardsSaved'];
 
-$manifest['jobs'] = [['key' => 'prune', 'label' => 'Remove old ad statistics', 'tries' => 1]];
-$manifest['schedules'] = [['job' => 'prune', 'every' => 'day']];
-$manifest['owns'] = ['tables' => ['adplacr_daily', 'adplacr_live']];
-$manifest['hooks'] = ['SettingsChanged'];
+$figures = [['id' => 'views', 'label' => 'Views', 'format' => 'number'], ['id' => 'clicks', 'label' => 'Clicks', 'format' => 'number'], ['id' => 'rate', 'label' => 'Click rate', 'format' => 'percent']];
+$series = [['id' => 'views', 'label' => 'Views'], ['id' => 'clicks', 'label' => 'Clicks']];
+$noCounts = 'Nothing counted yet. Counting is turned on under Settings.';
+$column = static fn (string $id, string $label, string $kind, bool $sortable = false): array => ['id' => $id, 'label' => $label, 'kind' => $kind] + ($sortable ? ['sortable' => true] : []);
 
 $manifest['contributes'] = [
+    'menuForEveryone' => true,
+    'permissions' => [['id' => 'manage', 'label' => 'Manage ads', 'description' => 'Create, change and switch ads, and see their statistics.', 'roles' => []]],
+    'settingsSections' => Declaration::sections(),
     'settings' => Declaration::settings(),
-    'admin' => [
-        ['surface' => 'tools', 'id' => 'adplacr', 'label' => 'Ad Placr', 'description' => 'Set up the ads Ad Placr places in your articles.', 'icon' => 'chart-line', 'to' => 'settings'],
+    'cards' => [[
+        'id' => 'ad', 'label' => 'Ad', 'description' => 'One of your ads, in this exact place.', 'icon' => 'megaphone', 'keywords' => ['ad', 'banner', 'advert', 'sponsor'],
+        'places' => ['regions', 'articles'],
+        'fields' => [['key' => 'ad', 'type' => 'choice', 'label' => 'Ad', 'description' => 'Ads that fit this space come first.', 'required' => true]],
+    ]],
+    'pages' => [
+        ['id' => 'place-sketch', 'label' => 'How it looks, roughly', 'icon' => 'layout-template', 'place' => 'form-preview', 'entry' => 'dist/place-sketch.js'],
+        ['id' => 'ad-preview', 'label' => 'Preview', 'icon' => 'eye', 'place' => 'form-preview', 'entry' => 'dist/ad-preview.js'],
+    ],
+    'area' => [
+        'label' => 'Ads', 'description' => 'Your ads, where they are and how they do.', 'permission' => 'manage', 'menu' => 'content', 'icon' => 'layout',
+        'purges' => ['insertions', 'page-insertions'],
+        'pages' => [
+            ['id' => 'overview', 'label' => 'Overview', 'blocks' => [
+                ['type' => 'figures', 'id' => 'totals', 'empty' => $noCounts, 'items' => $figures],
+                ['type' => 'figures', 'id' => 'now', 'period' => false, 'items' => [['id' => 'on', 'label' => 'Ads showing now', 'format' => 'number'], ['id' => 'all', 'label' => 'All ads', 'format' => 'number']]],
+                ['type' => 'chart', 'id' => 'daily', 'label' => 'Views and clicks', 'kind' => 'line', 'series' => $series],
+                ['type' => 'table', 'id' => 'best', 'record' => 'ad', 'perPage' => 5, 'rowActions' => ['edit'], 'columns' => [
+                    $column('name', 'Best ads', 'text'), $column('place', 'Place', 'text'), $column('views', 'Views', 'number', true), $column('clicks', 'Clicks', 'number', true), $column('rate', 'Click rate', 'text'),
+                ]],
+            ]],
+            ['id' => 'ads', 'label' => 'Ads', 'blocks' => [
+                ['type' => 'table', 'id' => 'ads', 'record' => 'ad', 'search' => true, 'perPage' => 25,
+                    'columns' => [
+                        $column('name', 'Name', 'text', true), $column('place', 'Place', 'text'), $column('status', 'Status', 'badge'), $column('live', 'On', 'switch'),
+                        $column('views', 'Views, 30 days', 'number', true), $column('clicks', 'Clicks', 'number', true),
+                    ],
+                    'filters' => [
+                        ['id' => 'status', 'label' => 'Status', 'options' => ['on' => 'On', 'waiting' => 'Not started', 'ended' => 'Ended', 'off' => 'Off']],
+                        ['id' => 'area', 'label' => 'Place', 'options' => ['article' => 'Inside articles', 'hand' => 'By hand', 'lists' => 'In lists', 'fixed' => 'Stuck to the screen', 'page' => 'Whole site']],
+                    ],
+                    'rowActions' => ['edit', 'duplicate', 'enable', 'disable', 'delete'], 'bulkActions' => ['enable', 'disable', 'delete'],
+                ],
+            ]],
+            ['id' => 'places', 'label' => 'Places', 'parts' => 'plugin'],
+        ],
+        'records' => [[
+            'id' => 'ad', 'label' => 'Ad', 'plural' => 'Ads', 'titleField' => 'name', 'transfer' => ['key' => 'name'],
+            'sections' => AdForm::sections(),
+            'statistics' => ['blocks' => [
+                ['type' => 'figures', 'id' => 'ad-totals', 'empty' => $noCounts, 'items' => $figures],
+                ['type' => 'chart', 'id' => 'ad-daily', 'label' => 'Views and clicks', 'kind' => 'line', 'series' => $series],
+            ]],
+        ]],
     ],
 ];
 
@@ -54,4 +101,4 @@ file_put_contents(
     json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n",
 );
 
-echo 'Wrote '.count($manifest['contributes']['settings'])." settings, 2 routes and 1 job to teme-plugin.json\n";
+echo "Wrote teme-plugin.json\n";

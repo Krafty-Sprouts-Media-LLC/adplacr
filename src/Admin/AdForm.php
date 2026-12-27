@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KraftySprouts\AdPlacr\Admin;
+
+use KraftySprouts\AdPlacr\Ads\Ad;
+
+/**
+ * One ad's form, as teme-plugin.json declares it. A field that only some places need shows only for them.
+ */
+final class AdForm
+{
+    private const array SIZES = ['any' => 'Fits any space', '300x250' => '300x250', '300x600' => '300x600', '336x280' => '336x280', '160x600' => '160x600', '320x50' => '320x50', '320x100' => '320x100', '728x90' => '728x90', '970x90' => '970x90', '970x250' => '970x250'];
+
+    /** @return list<array<string, mixed>> */
+    public static function sections(): array
+    {
+        return [
+            ['id' => 'code', 'label' => 'Ad code', 'preview' => 'ad-preview', 'fields' => self::code()],
+            ['id' => 'where', 'label' => 'Where it appears', 'preview' => 'place-sketch', 'fields' => self::where()],
+            ['id' => 'limits', 'label' => 'Limit where it shows', 'fields' => self::limits()],
+            ['id' => 'when', 'label' => 'When it shows', 'side' => true, 'fields' => [
+                self::field('live', 'boolean', 'On', 'Off, nobody sees it.', ['default' => false]),
+                self::field('start', 'datetime', 'Start', 'In your site’s time zone. Empty means no limit.'),
+                self::field('end', 'datetime', 'End'),
+            ]],
+            ['id' => 'look', 'label' => 'Look', 'side' => true, 'fields' => [
+                self::field('devices', 'multiselect', 'Devices', 'None ticked means all of them.', [
+                    'options' => ['desktop' => 'Desktop', 'tablet' => 'Tablet', 'mobile' => 'Phone'], 'default' => Ad::DEVICES,
+                ]),
+                self::field('alignment', 'select', 'Alignment', null, [
+                    'options' => ['none' => 'As the code sets it', 'left' => 'Left', 'center' => 'Center', 'right' => 'Right'], 'default' => 'center',
+                ]),
+                self::number('space_above', 'Space above', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'half']]),
+                self::number('space_below', 'Space below', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'half']]),
+            ]],
+            ['id' => 'notes', 'label' => 'Private note', 'side' => true, 'fields' => [
+                self::field('note', 'textarea', 'Note', 'Such as who bought it. Only people who manage ads see this.', ['maxLength' => 1000]),
+            ]],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function code(): array
+    {
+        return [
+            self::field('name', 'text', 'Name', 'Only you see this.', ['required' => true, 'maxLength' => 120, 'layout' => ['width' => 'half']]),
+            self::field('size', 'select', 'Size', 'Helps you pick an ad that fits one of your theme’s spaces.', ['options' => self::SIZES, 'default' => 'any', 'layout' => ['width' => 'half']]),
+            self::field('versions', 'repeater', 'Versions', 'Add a second version to try one against the other. Teme keeps a drawn page for everyone, so the version changes when a page is drawn again.', [
+                'itemLabel' => 'Version', 'minItems' => 1, 'maxItems' => Ad::MOST_VERSIONS,
+                'fields' => [
+                    self::field('code', 'code', 'Ad code', 'The code from your ad network.', ['scripts' => true]),
+                    self::field('own_mobile', 'boolean', 'Use different code on phones', null, ['default' => false]),
+                    self::field('mobile_code', 'code', 'Code for phones', null, ['scripts' => true, 'visibleWhen' => ['own_mobile' => true]]),
+                    self::number('weight', 'Show it this often', 1, 100, 50, 'Counts only with two or more versions: 60 and 40 is six times in ten.', ['layout' => ['look' => 'slider']]),
+                ],
+            ]),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function where(): array
+    {
+        $article = ['area' => 'article'];
+        $lists = ['area' => 'lists'];
+        $page = ['area' => 'page'];
+        $paragraphs = ['after_p', 'before_p'];
+
+        return [
+            self::field('area', 'select', 'Place', null, [
+                'options' => ['article' => 'Inside articles', 'hand' => 'Theme ad space, or by hand', 'lists' => 'Between articles in lists', 'fixed' => 'Stuck to the screen', 'page' => 'Whole site'],
+                'default' => 'article',
+                'layout' => ['look' => 'pictures', 'pictures' => ['article' => 'art/places/article.svg', 'hand' => 'art/places/hand.svg', 'lists' => 'art/places/lists.svg', 'fixed' => 'art/places/fixed.svg', 'page' => 'art/places/page.svg']],
+            ]),
+            self::field('spot_article', 'select', 'Exact spot', null, [
+                'options' => [
+                    'after_p' => 'After a paragraph', 'before_p' => 'Before a paragraph', 'every_p' => 'Every few paragraphs',
+                    'before_h' => 'Before a heading', 'after_h' => 'After a heading',
+                    'before_b' => 'Before a picture, list, table or quote', 'after_b' => 'After a picture, list, table or quote',
+                    'near_end' => 'Near the end', 'start' => 'Before the whole article', 'end' => 'After the whole article',
+                ],
+                'default' => 'after_p', 'visibleWhen' => $article,
+            ]),
+            self::field('spot_lists', 'select', 'Exact spot', null, ['options' => ['after_i' => 'After an article in the list', 'every_i' => 'Every few articles'], 'default' => 'after_i', 'visibleWhen' => $lists]),
+            self::field('spot_fixed', 'select', 'Exact spot', 'It stays in view as people scroll, and has a close button. Only one ad shows at each edge.', [
+                'options' => ['bar_bottom' => 'Bar along the bottom', 'bar_top' => 'Bar along the top', 'rail_left' => 'Left side, wide screens only', 'rail_right' => 'Right side, wide screens only'],
+                'default' => 'bar_bottom', 'visibleWhen' => ['area' => 'fixed'],
+            ]),
+            self::field('spot_page', 'select', 'Exact spot', null, [
+                'options' => ['top' => 'Top of every page', 'under_title' => 'Under the article’s title', 'region' => 'Next to one of my theme’s regions', 'bottom' => 'Bottom of every page', 'head' => 'In the page’s head, not visible'],
+                'default' => 'top', 'visibleWhen' => $page,
+            ]),
+            self::field('block', 'select', 'Which kind', null, [
+                'options' => ['image' => 'Picture', 'gallery' => 'Gallery', 'video' => 'Video', 'list' => 'List', 'table' => 'Table', 'quote' => 'Quote'],
+                'default' => 'image', 'visibleWhen' => $article + ['spot_article' => ['before_b', 'after_b']], 'layout' => ['width' => 'half'],
+            ]),
+            self::number('block_nth', 'Which one', 1, 50, 1, '1 is the first of its kind.', ['visibleWhen' => $article + ['spot_article' => ['before_b', 'after_b']], 'layout' => ['width' => 'half']]),
+            self::number('heading_nth', 'Which heading', 1, 50, 1, '1 is the first of that level.', ['visibleWhen' => $article + ['spot_article' => ['before_h', 'after_h']], 'layout' => ['width' => 'half']]),
+            self::number('heading_level', 'Heading level', 2, 6, 2, null, ['visibleWhen' => $article + ['spot_article' => ['before_h', 'after_h']], 'layout' => ['width' => 'half']]),
+            self::number('paragraph', 'Paragraph number', 1, 100, 2, null, ['visibleWhen' => $article + ['spot_article' => $paragraphs], 'layout' => ['width' => 'half']]),
+            self::field('count_from', 'select', 'Counted from', null, ['options' => ['start' => 'The start', 'end' => 'The end'], 'default' => 'start', 'visibleWhen' => $article + ['spot_article' => $paragraphs], 'layout' => ['width' => 'half']]),
+            self::number('paragraph_step', 'Paragraphs between ads', 1, 50, 4, null, ['visibleWhen' => $article + ['spot_article' => 'every_p'], 'layout' => ['width' => 'half']]),
+            self::number('item', 'Article number', 1, 100, 4, 'Never after the last one in a list.', ['visibleWhen' => $lists + ['spot_lists' => 'after_i'], 'layout' => ['width' => 'half']]),
+            self::number('item_step', 'Articles between ads', 1, 50, 5, null, ['visibleWhen' => $lists + ['spot_lists' => 'every_i'], 'layout' => ['width' => 'half']]),
+            self::number('most', 'At most, on one page', 1, 10, 3, 'In lists, never more than 5.', ['visibleWhen' => ['area' => ['article', 'lists']], 'layout' => ['width' => 'half']]),
+            self::number('min_length', 'Skip paragraphs shorter than', 0, 1000, 0, 'Characters. 0 counts every paragraph.', ['visibleWhen' => $article + ['spot_article' => ['after_p', 'before_p', 'every_p']], 'layout' => ['width' => 'half']]),
+            self::field('lists', 'multiselect', 'On these lists', null, [
+                'options' => ['latest' => 'Home and latest articles', 'terms' => 'Categories and tags', 'people' => 'Authors and dates', 'search' => 'Search results'],
+                'default' => ['latest', 'terms', 'people'], 'visibleWhen' => $lists,
+            ]),
+            self::field('region', 'region', 'Region', 'From the theme your site uses now.', ['visibleWhen' => $page + ['spot_page' => 'region'], 'layout' => ['width' => 'half']]),
+            self::field('region_side', 'select', 'Side', null, ['options' => ['after' => 'After it', 'before' => 'Before it'], 'default' => 'after', 'visibleWhen' => $page + ['spot_page' => 'region'], 'layout' => ['width' => 'half']]),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function limits(): array
+    {
+        $on = ['visibleWhen' => ['limit' => true], 'layout' => ['width' => 'half']];
+        $terms = static fn (string $key, string $taxonomy, string $label): array => self::field($key, 'terms', $label, null, ['taxonomy' => $taxonomy] + $on);
+
+        return [
+            self::field('limit', 'boolean', 'Show it only in some places', 'Off, it shows everywhere its place exists. An ad placed by hand shows where you put it, whatever this says.', ['default' => false]),
+            self::field('types', 'types', 'Content types', 'None chosen means all.', $on),
+            self::field('languages', 'multiselect', 'Languages', 'None chosen means all.', ['choices' => 'plugin'] + $on),
+            $terms('only_categories', 'category', 'Only in these categories'),
+            $terms('never_categories', 'category', 'Never in these categories'),
+            $terms('only_tags', 'tag', 'Only with these tags'),
+            $terms('never_tags', 'tag', 'Never with these tags'),
+            self::field('only_paths', 'textarea', 'Only addresses that contain', 'One on each line, such as /reviews/.', ['maxLength' => 2000] + $on),
+            self::field('never_paths', 'textarea', 'Never addresses that contain', 'One on each line, such as /sponsored/.', ['maxLength' => 2000] + $on),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $more
+     *
+     * @return array<string, mixed>
+     */
+    private static function field(string $key, string $type, string $label, ?string $description = null, array $more = []): array
+    {
+        return ['key' => $key, 'type' => $type, 'label' => $label] + ($description === null ? [] : ['description' => $description]) + $more;
+    }
+
+    /**
+     * @param  array<string, mixed>  $more
+     *
+     * @return array<string, mixed>
+     */
+    private static function number(string $key, string $label, int $min, int $max, int $default, ?string $description = null, array $more = []): array
+    {
+        return self::field($key, 'number', $label, $description, ['min' => $min, 'max' => $max, 'default' => $default] + $more);
+    }
+}

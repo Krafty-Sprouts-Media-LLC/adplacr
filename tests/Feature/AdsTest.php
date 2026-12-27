@@ -1,0 +1,240 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Site\CoreSiteInfo;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use KraftySprouts\AdPlacr\Admin\AdsArea;
+use Teme\Contracts\Admin\AreaContext;
+use Teme\Contracts\Admin\Row;
+use Teme\Contracts\Admin\TableQuery;
+use Teme\Contracts\Cards\CardsChanged;
+use Teme\Testing\PluginUnderTest;
+use Teme\Testing\TemeTestCase;
+
+uses(TemeTestCase::class);
+
+const FOLDER = __DIR__.'/../..';
+
+beforeEach(function (): void {
+    $this->ads = $this->plugin(FOLDER);
+});
+
+/**
+ * Saves an ad through the form, as the admin does, and answers its id.
+ *
+ * @param  array<string, mixed>  $over
+ */
+function saveAd(PluginUnderTest $plugin, string $name, array $over = [], ?string $id = null): string
+{
+    return $plugin->area()->save('ad', $id, adData($over) + ['name' => $name, 'live' => true, 'size' => 'any'])['id'];
+}
+
+/** What the page at this address holds. */
+function html(object $test, string $path): string
+{
+    return (string) $test->fetch($path)->assertOk()->getContent();
+}
+
+/** @return list<string> six paragraphs */
+function story(): array
+{
+    return array_map(fn (int $n): string => "Paragraph number {$n}.", range(1, 6));
+}
+
+it('passes Teme\'s own check', function (): void {
+    expect($this->ads->check())->toBe([]);
+});
+
+it('draws an ad after its paragraph, and stops when it is turned off', function (): void {
+    $this->ads->enable();
+    $id = saveAd($this->ads, 'After two', ['versions' => [['code' => '<ins>AD-ONE</ins>', 'own_mobile' => false, 'weight' => 50]]]);
+    $this->publish('A story', options: ['body' => story()]);
+
+    expect(html($this, '/a-story/'))->toMatch('#Paragraph number 2\.</p>\s*(<style>.*?</style>)?<div class="adplacr adplacr-ad-'.$id.'#s')->toContain('AD-ONE')->toContain('Advertisement');
+
+    $this->ads->area()->act('ad', 'disable', [$id]);
+
+    expect(html($this, '/a-story/'))->not->toContain('AD-ONE');
+});
+
+it('draws nothing before an ad\'s start or after its end', function (): void {
+    $this->ads->enable();
+    saveAd($this->ads, 'Later', ['start' => now()->addDay()->format('Y-m-d\TH:i'), 'versions' => [['code' => 'LATER', 'weight' => 50]]]);
+    saveAd($this->ads, 'Over', ['end' => now()->subDay()->format('Y-m-d\TH:i'), 'versions' => [['code' => 'OVER', 'weight' => 50]]]);
+    saveAd($this->ads, 'Now', ['start' => now()->subDay()->format('Y-m-d\TH:i'), 'end' => now()->addDay()->format('Y-m-d\TH:i'), 'versions' => [['code' => 'RIGHT-NOW', 'weight' => 50]]]);
+    $this->publish('A story', options: ['body' => story()]);
+
+    expect(html($this, '/a-story/'))->toContain('RIGHT-NOW')->not->toContain('LATER')->not->toContain('OVER');
+});
+
+it('draws on the whole site, stuck to the screen and between articles in a list', function (): void {
+    $this->ads->enable();
+    saveAd($this->ads, 'Top', ['area' => 'page', 'spot_page' => 'top', 'versions' => [['code' => 'TOP-AD', 'weight' => 50]]]);
+    saveAd($this->ads, 'Bar', ['area' => 'fixed', 'spot_fixed' => 'bar_bottom', 'versions' => [['code' => 'BAR-AD', 'weight' => 50]]]);
+    saveAd($this->ads, 'List', ['area' => 'lists', 'spot_lists' => 'after_i', 'item' => 1, 'lists' => ['latest'], 'versions' => [['code' => 'LIST-AD', 'weight' => 50]]]);
+    $this->publish('One');
+    $this->publish('Two');
+    $this->publish('Three');
+
+    expect(html($this, '/'))->toContain('TOP-AD')->toContain('BAR-AD')->toContain('LIST-AD')
+        ->and(html($this, '/one/'))->toContain('TOP-AD')->toContain('BAR-AD')->not->toContain('LIST-AD');
+});
+
+it('draws the ad its card names, in a theme\'s region and in one article, and remembers where', function (): void {
+    $this->ads->enable();
+    $id = saveAd($this->ads, 'By hand', ['area' => 'hand', 'versions' => [['code' => 'HAND-AD', 'weight' => 50]]]);
+    $card = ['card' => 'adplacr:ad', 'values' => ['ad' => $id]];
+    $this->publish('Carded', options: ['cards' => [$card]]);
+    $this->publish('Plain');
+
+    expect(html($this, '/carded/'))->toContain('HAND-AD')
+        ->and(html($this, '/plain/'))->not->toContain('HAND-AD')
+        ->and(DB::table('adplacr_cards')->whereNull('region')->pluck('ad_id')->all())->toBe([(int) $id]);
+
+    $this->theme('default')->fillRegion('after-content', [['type' => 'plugin-card', 'attrs' => $card]]);
+
+    expect(html($this, '/plain/'))->toContain('HAND-AD')
+        ->and(DB::table('adplacr_cards')->whereNotNull('region')->value('region'))->toBe('after-content')
+        ->and($this->ads->area()->rows('ad')['rows'][0]['cells']['place']['value'])->toContain('after-content');
+
+    $this->ads->area()->act('ad', 'delete', [$id]);
+
+    expect(html($this, '/plain/'))->not->toContain('HAND-AD')->and(DB::table('adplacr_cards')->count())->toBe(0);
+});
+
+it('keeps what a hidden box held when the place changes and changes back', function (): void {
+    $this->ads->enable();
+    $id = saveAd($this->ads, 'Moves', ['paragraph' => 5]);
+    saveAd($this->ads, 'Moves', ['area' => 'fixed', 'spot_fixed' => 'bar_top'], $id);
+
+    expect($this->ads->area()->values('ad', $id))->toMatchArray(['area' => 'fixed', 'spot_fixed' => 'bar_top', 'paragraph' => 5, 'live' => true]);
+});
+
+it('refuses what can\'t work, in words', function (array $values, string $words): void {
+    $this->ads->enable();
+    saveAd($this->ads, 'Taken');
+
+    expect(fn () => $this->ads->area()->save('ad', null, $values + ['name' => 'New', 'live' => true] + adData()))->toThrow($words);
+})->with([
+    'a name in use' => [['name' => 'taken'], 'Another ad is called'],
+    'on without code' => [['versions' => [['code' => '', 'weight' => 50]]], 'Paste the ad code before'],
+    'an end before the start' => [['start' => '2027-02-01T10:00', 'end' => '2027-01-01T10:00'], 'ends before it starts'],
+]);
+
+it('writes nothing for someone who may not manage ads', function (): void {
+    $this->ads->enable();
+    $editor = $this->person('editor');
+
+    expect(fn () => $this->ads->area()->save('ad', null, ['name' => 'Sneaky', 'live' => true] + adData(), $editor))->toThrow('Not permitted')
+        ->and(DB::table('adplacr_ads')->count())->toBe(0);
+});
+
+it('lists ads with their place and state, finds them by name, and copies one that starts off', function (): void {
+    $this->ads->enable();
+    $id = saveAd($this->ads, 'Mid-article', ['spot_article' => 'every_p', 'paragraph_step' => 4]);
+    saveAd($this->ads, 'Off one', ['live' => false]);
+    $this->ads->area()->act('ad', 'duplicate', [$id]);
+    // The kit reads the overview's table, which has no state; the Ads page's rows come from the same method.
+    $area = new AdsArea(app(CoreSiteInfo::class), new class implements CardsChanged
+    {
+        public function notify(?array $contentIds = null): void {}
+    });
+    $rows = fn (array $filters = [], ?string $sort = null) => $area->rows('ad', new TableQuery(1, 25, '', $filters, $sort, 'desc'), new AreaContext('1', 'en', 'UTC'))->rows;
+    $cells = array_map(fn (Row $row): array => [$row->cells['name']->value, $row->cells['place']->value, $row->cells['status']->value], $rows());
+
+    expect($cells)->toBe([['Mid-article', 'Every 4 paragraphs', 'On'], ['Mid-article (copy)', 'Every 4 paragraphs', 'Off'], ['Off one', 'After paragraph 2', 'Off']])
+        ->and($rows(['status' => 'off']))->toHaveCount(2)
+        ->and($rows(['area' => 'fixed']))->toBe([])
+        ->and($rows(sort: 'name')[0]->cells['name']->value)->toBe('Off one')
+        ->and($this->ads->area()->rows('ad', 'off')['total'])->toBe(1);
+});
+
+it('asks for an ad\'s inline script and website to be approved, as the form shows', function (): void {
+    $this->ads->enable();
+    saveAd($this->ads, 'Network', ['versions' => [['code' => '<script async src="https://ads.example.net/a.js"></script><script>window.adUnit=1</script><ins>K</ins>', 'weight' => 50]]]);
+    $this->publish('A story', options: ['body' => story()]);
+
+    expect(html($this, '/a-story/'))->toContain('ads.example.net/a.js')->not->toContain('window.adUnit=1')
+        ->and(DB::table('plugin_scripts')->where('plugin_code', 'adplacr')->pluck('script')->all())->toBe(['window.adUnit=1'])
+        ->and(DB::table('plugin_websites')->where('plugin_code', 'adplacr')->pluck('host')->all())->toBe(['ads.example.net']);
+});
+
+it('counts views and clicks only while counting is on, for an ad and version that show', function (): void {
+    $this->ads->enable();
+    $id = (int) saveAd($this->ads, 'Counted');
+    $send = fn (string $event, int $ad, string $version = 'a', array $headers = ['X-Adplacr' => '1']) => $this->fetch('/adplacr/track', 'POST', $headers + ['Content-Type' => 'application/json'], json_encode(['event' => $event, 'ad' => $ad, 'version' => $version]));
+
+    $send('impression', $id)->assertNoContent();
+    expect(DB::table('adplacr_counts')->count())->toBe(0);
+
+    $this->ads->changeSettings(['analytics_enabled' => true]);
+    $send('impression', $id)->assertNoContent();
+    $send('impression', $id)->assertNoContent();
+    $send('click', $id)->assertNoContent();
+    $send('click', $id, 'b')->assertNoContent();
+    $send('click', $id + 99)->assertNoContent();
+    $send('click', $id, 'a', [])->assertStatus(401);
+    $send('view', $id)->assertStatus(400);
+
+    expect((array) DB::table('adplacr_counts')->sole(['ad_id', 'version', 'views', 'clicks']))->toBe(['ad_id' => $id, 'version' => 'a', 'views' => 2, 'clicks' => 1])
+        ->and($this->ads->area()->figures('overview', 'totals')['views']['value'])->toBe(2)
+        ->and($this->ads->area()->figures('overview', 'totals')['rate']['value'])->toBe(0.5)
+        ->and($this->ads->area()->rows('ad')['rows'][0]['cells']['views']['value'])->toBe(2);
+});
+
+it('says nothing was counted instead of showing zeros', function (): void {
+    $this->ads->enable();
+    saveAd($this->ads, 'Quiet');
+
+    expect($this->ads->area()->figures('overview', 'totals')['views']['value'] ?? null)->toBeNull()
+        ->and($this->ads->area()->figures('overview', 'now')['on']['value'])->toBe(1);
+});
+
+it('removes counts older than the time they are kept', function (): void {
+    $this->ads->enable();
+    $this->ads->changeSettings(['analytics_enabled' => true, 'retention_days' => '30']);
+    DB::table('adplacr_counts')->insert([
+        ['ad_id' => 1, 'version' => 'a', 'day' => gmdate('Y-m-d', time() - 31 * 86400), 'views' => 9, 'clicks' => 0],
+        ['ad_id' => 1, 'version' => 'a', 'day' => gmdate('Y-m-d', time() - 29 * 86400), 'views' => 7, 'clicks' => 0],
+    ]);
+
+    expect($this->ads->runJob('prune')->state)->toBe('finished')->and(DB::table('adplacr_counts')->pluck('views')->all())->toBe([7]);
+});
+
+it('brings the ads of 0.2.0 over once, with their counts, and leaves them alone after that', function (): void {
+    $this->ads->enable();
+    DB::table('settings')->updateOrInsert(['group_key' => 'plugin.adplacr'], ['overrides' => json_encode(['ad1_name' => 'Old one', 'ad1_status' => 'active', 'ad1_position' => 'after_content', 'ad1_code' => 'OLD-AD', 'ad2_code' => 'SECOND']), 'version' => 1, 'updated_at' => now()]);
+    Cache::flush();
+    DB::table('adplacr_daily')->insert(['day' => gmdate('Y-m-d'), 'slot' => 1, 'version' => '1a', 'impressions' => 40, 'clicks' => 2]);
+    saveAd($this->ads, 'Old one', ['live' => false]);
+
+    expect($this->ads->runJob('move-old-ads')->message)->toContain('Brought 2 ads')
+        ->and(DB::table('adplacr_ads')->orderBy('id')->pluck('live', 'name')->all())->toBe(['Old one' => false, 'Old one (2)' => true, 'Ad 2' => false])
+        ->and((int) DB::table('adplacr_counts')->sum('views'))->toBe(40);
+
+    $this->publish('A story', options: ['body' => story()]);
+    expect(html($this, '/a-story/'))->toContain('OLD-AD')->not->toContain('SECOND');
+
+    $this->ads->area()->act('ad', 'delete', [(string) DB::table('adplacr_ads')->where('name', 'Ad 2')->value('id')]);
+    expect($this->ads->runJob('move-old-ads')->message)->toContain('No ads from an older version')->and(DB::table('adplacr_ads')->count())->toBe(2);
+});
+
+it('has pages drawn again when an ad ends', function (): void {
+    $this->ads->enable();
+    $id = saveAd($this->ads, 'Ending');
+    expect($this->ads->runJob('dates')->message)->toContain('No ad started or ended');
+
+    DB::table('adplacr_ads')->where('id', $id)->update(['ends_at' => now()->subMinutes(5)]);
+    expect($this->ads->runJob('dates')->message)->toContain('drawn again');
+});
+
+it('leaves nothing behind for the next request', function (): void {
+    $this->ads->enable();
+    saveAd($this->ads, 'Everywhere', ['area' => 'page', 'spot_page' => 'top']);
+    saveAd($this->ads, 'Inside');
+    $this->publish('A story', options: ['body' => story()]);
+
+    $this->assertWorkerSafe(['/', '/a-story/'], 40);
+});

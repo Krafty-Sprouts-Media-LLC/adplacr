@@ -96,8 +96,9 @@ final readonly class Ad
             size: Read::text($data, 'size') === 'any' ? '' : Read::text($data, 'size'),
             versions: $versions,
             alignment: Read::oneOf($data, 'alignment', ['none', 'left', 'center', 'right']),
-            spaceAbove: Read::number($data, 'space_above', 0, 0, 200),
-            spaceBelow: Read::number($data, 'space_below', 0, 0, 200),
+            // Stuck to the screen, space would only make the bar taller and cut the ad off, so a saved one is left out.
+            spaceAbove: $area === 'fixed' ? 0 : Read::number($data, 'space_above', 0, 0, 200),
+            spaceBelow: $area === 'fixed' ? 0 : Read::number($data, 'space_below', 0, 0, 200),
             devices: $devices === [] ? self::DEVICES : $devices,
             rules: Rules::from($data),
         );

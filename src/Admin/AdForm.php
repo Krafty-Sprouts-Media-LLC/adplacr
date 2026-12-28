@@ -98,18 +98,21 @@ final class AdForm
     }
 
     /**
-     * How the ad sits in its spot. Always shown, so the section and its sketch stay for an ad placed by hand.
+     * How the ad sits in its spot. The alignment always shows, so the section and its sketch stay for an ad
+     * placed by hand; the space doesn't for one stuck to the screen, which has nothing around it.
      *
      * @return list<array<string, mixed>>
      */
     private static function space(): array
     {
+        $around = ['visibleWhen' => ['area' => ['article', 'hand', 'lists', 'page']], 'layout' => ['width' => 'third']];
+
         return [
             self::field('alignment', 'select', 'Alignment', null, [
                 'options' => ['none' => 'As the code sets it', 'left' => 'Left', 'center' => 'Center', 'right' => 'Right'], 'default' => 'center', 'layout' => ['width' => 'third'],
             ]),
-            self::number('space_above', 'Space above', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'third']]),
-            self::number('space_below', 'Space below', 0, 200, 24, 'In pixels.', ['layout' => ['width' => 'third']]),
+            self::number('space_above', 'Space above', 0, 200, 24, 'In pixels.', $around),
+            self::number('space_below', 'Space below', 0, 200, 24, 'In pixels.', $around),
         ];
     }
 

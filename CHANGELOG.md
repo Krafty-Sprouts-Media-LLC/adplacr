@@ -2,6 +2,10 @@
 
 Each version's changes, newest first.
 
+## 0.3.5 — 2026-12-28
+
+- **An ad stuck to the screen gets no extra space above or below,** which made its bar taller and could cut the ad off. Ads you already have lose it too. The two boxes no longer show for it.
+
 ## 0.3.4 — 2026-12-27
 
 - The form says, right at **Place**, that an ad for a theme’s ad space shows only after you add its card. It was in small text under the sketch.

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use KraftySprouts\AdPlacr\Admin\AdForm;
+use KraftySprouts\AdPlacr\Ads\Ad;
 use KraftySprouts\AdPlacr\Ads\Look;
 use KraftySprouts\AdPlacr\Ads\Renderer;
 
@@ -18,6 +20,18 @@ function drawn(array $over = [], Look $look = new Look): string
 it('puts the code in a wrapper that names the ad and version, exactly as written, with no style it doesn\'t need', function (): void {
     expect(drawn(['code' => '<ins class="x" data-y="1"></ins>']))
         ->toBe('<div class="adplacr adplacr-ad-1 adplacr-pos-after_p" data-ad-id="1" data-version-id="a"><div class="adplacr__slot adplacr__slot--all"><ins class="x" data-y="1"></ins></div></div>');
+});
+
+it('gives an ad stuck to the screen no space above or below, whatever was saved', function (string $spot): void {
+    expect(drawn(['area' => 'fixed', 'spot_fixed' => $spot, 'space_above' => 24, 'space_below' => 24]))->not->toContain('margin-top')->not->toContain('margin-bottom');
+})->with(['bar_bottom', 'bar_top', 'rail_left', 'rail_right']);
+
+it('offers the space only for an ad that stands among other things', function (): void {
+    $fields = array_column(array_merge(...array_column(AdForm::sections(), 'fields')), null, 'key');
+    $areas = array_values(array_diff(array_keys(Ad::SPOTS), ['fixed']));
+
+    expect($fields['space_above']['visibleWhen']['area'])->toEqualCanonicalizing($areas)
+        ->and($fields['space_below']['visibleWhen'])->toBe($fields['space_above']['visibleWhen']);
 });
 
 it('uses no id, since an ad every few paragraphs is on the page several times', function (): void {

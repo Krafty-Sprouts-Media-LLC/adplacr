@@ -17,10 +17,21 @@ function drawn(array $over = [], Look $look = new Look): string
     return (new Renderer($look))->render($ad, $ad->versions[0]);
 }
 
-it('puts the code in a wrapper that names the ad and version, exactly as written, with no style it doesn\'t need', function (): void {
+it('puts the code in a wrapper that names the ad and version, exactly as written, with only the style that contains it', function (): void {
     expect(drawn(['code' => '<ins class="x" data-y="1"></ins>']))
-        ->toBe('<div class="adplacr adplacr-ad-1 adplacr-pos-after_p" data-ad-id="1" data-version-id="a"><div class="adplacr__slot adplacr__slot--all"><ins class="x" data-y="1"></ins></div></div>');
+        ->toBe('<div class="adplacr adplacr-ad-1 adplacr-pos-after_p" data-ad-id="1" data-version-id="a" style="min-width:0;overflow-x:clip;"><div class="adplacr__slot adplacr__slot--all"><ins class="x" data-y="1"></ins></div></div>');
 });
+
+it('never lets an ad wider than its place widen the page, aligned or not', function (array $over): void {
+    // Not max-width: a theme may give the wrapper the whole width of a phone, wider than the text.
+    expect(drawn($over))->toContain('min-width:0;overflow-x:clip;')->not->toContain('style="max-width');
+})->with([
+    'no alignment' => [['alignment' => 'none']],
+    'centered' => [['alignment' => 'center']],
+    'by hand' => [['area' => 'hand']],
+    'in a list' => [['area' => 'lists']],
+    'on every page' => [['area' => 'page', 'spot_page' => 'top']],
+]);
 
 it('gives an ad stuck to the screen no space above or below, whatever was saved', function (string $spot): void {
     expect(drawn(['area' => 'fixed', 'spot_fixed' => $spot, 'space_above' => 24, 'space_below' => 24]))->not->toContain('margin-top')->not->toContain('margin-bottom');
@@ -55,7 +66,7 @@ it('adds the label, escaped, the alignment and the space around', function (): v
     $html = drawn(['alignment' => 'center', 'space_above' => 24, 'space_below' => 8], new Look(label: 'Ads & <b>'));
 
     expect($html)->toContain('<p class="adplacr__label">Ads &amp; &lt;b&gt;</p>')->toContain('adplacr-align--center')
-        ->toContain('style="margin-top:24px;margin-bottom:8px;"');
+        ->toContain('style="min-width:0;overflow-x:clip;margin-top:24px;margin-bottom:8px;"');
 });
 
 it('gives code for the head as it is, with nothing around it', function (): void {

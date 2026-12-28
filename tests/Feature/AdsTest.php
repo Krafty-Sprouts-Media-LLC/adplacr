@@ -92,7 +92,9 @@ it('draws on the whole site, stuck to the screen and between articles in a list'
     $this->publish('Three');
 
     expect(html($this, '/'))->toContain('TOP-AD')->toContain('BAR-AD')->toContain('LIST-AD')
-        ->and(html($this, '/one/'))->toContain('TOP-AD')->toContain('BAR-AD')->not->toContain('LIST-AD');
+        ->and(html($this, '/one/'))->toContain('TOP-AD')->toContain('BAR-AD')->not->toContain('LIST-AD')
+        // Teme cleans every ad's markup, and leaves the style that keeps a wide one inside its place.
+        ->and(html($this, '/one/'))->toContain('min-width:0;overflow-x:clip');
 });
 
 it('draws the ad its card names, in a theme\'s region and in one article, and remembers where', function (): void {

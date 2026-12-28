@@ -17,6 +17,12 @@ final readonly class Renderer
         .'.adplacr-align--center{justify-content:center}.adplacr-align--right{justify-content:flex-end}'
         .'.adplacr-align>.adplacr__slot{max-width:100%}';
 
+    /**
+     * Keeps an ad wider than its place from widening the page. `clip`, since `hidden` would stop an ad that
+     * stays in view while scrolling; no `max-width`, so a theme can still give the ad a phone's whole width.
+     */
+    private const string CONTAIN = 'min-width:0;overflow-x:clip;';
+
     private const string LABEL_CSS = '.adplacr__label{margin:0 0 4px;font-size:11px;line-height:1.4;text-align:center;opacity:.7}';
 
     public function __construct(private Look $look) {}
@@ -53,11 +59,12 @@ final readonly class Renderer
             $css .= self::LABEL_CSS;
         }
 
-        $space = ($ad->spaceAbove > 0 ? 'margin-top:'.$ad->spaceAbove.'px;' : '').($ad->spaceBelow > 0 ? 'margin-bottom:'.$ad->spaceBelow.'px;' : '');
+        // Teme contains what is stuck to the screen itself.
+        $style = ($ad->area === 'fixed' ? '' : self::CONTAIN).($ad->spaceAbove > 0 ? 'margin-top:'.$ad->spaceAbove.'px;' : '').($ad->spaceBelow > 0 ? 'margin-bottom:'.$ad->spaceBelow.'px;' : '');
 
         return ($css !== '' ? '<style>'.$css.'</style>' : '')
             .'<div class="adplacr adplacr-ad-'.$ad->id.' adplacr-pos-'.$ad->spot.'" data-ad-id="'.$ad->id.'" data-version-id="'.$version->id.'"'
-            .($space !== '' ? ' style="'.$space.'"' : '').'>'.$inner.'</div>'
+            .($style !== '' ? ' style="'.$style.'"' : '').'>'.$inner.'</div>'
             .($this->look->counting ? '<script src="/adplacr/tracking.js" defer></script>' : '');
     }
 

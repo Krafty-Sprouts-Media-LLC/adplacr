@@ -62,6 +62,7 @@ These settings are for all ads:
 
 - **Versions:** Teme keeps a drawn page for everyone, so the version changes when a page is drawn again, not for each visitor.
 - **Dates:** an ad starts and ends within about fifteen minutes of its time.
+- **An ad wider than its place is cut off at the side**, so it never makes the page slide sideways. Choose sizes that fit a phone, such as 300x250 or 320x100. A theme can give ads in an article the phone's whole width with negative side margins on `.adplacr`.
 - **Your theme decides** whether ads can go between articles in lists, under a title, or stuck to the screen.
 
 ## Privacy

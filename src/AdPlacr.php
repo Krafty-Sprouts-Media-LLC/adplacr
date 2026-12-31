@@ -103,7 +103,13 @@ final readonly class AdPlacr implements HasCards, HasPluginArea, HasPluginPages,
     public function pageInsertions(PageFacts $page): array
     {
         try {
-            return Placer::page(AdStore::showing(['lists', 'fixed', 'page']), $this->look(), $page);
+            $look = $this->look();
+            $ads = Placer::page(AdStore::showing(['lists', 'fixed', 'page']), $look, $page);
+
+            // An article's own ads are given apart, in insertions(), and can't bring the script themselves on Teme 4.
+            $counts = $look->counting && ($ads !== [] || ($page->kind === 'article' && AdStore::showing(['article']) !== []));
+
+            return $counts ? [...$ads, ...Placer::counting($look)] : $ads;
         } catch (Throwable) {
             return [];
         }

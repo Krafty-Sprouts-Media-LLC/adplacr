@@ -18,16 +18,12 @@ $path = dirname(__DIR__).'/teme-plugin.json';
 $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
 $namespace = 'KraftySprouts\\AdPlacr\\';
 
-$manifest['capabilities'] = ['content.insert', 'pages.insert', 'routes.public', 'jobs', 'admin.code'];
+$manifest['capabilities'] = ['content.insert', 'pages.insert', 'routes.public', 'jobs', 'admin.code', 'site.scripts'];
 $manifest['adminApi'] = 1;
 $manifest['routes'] = [
     [
         'id' => 'track', 'method' => 'POST', 'path' => '/{code}/track', 'handler' => $namespace.'Stats\\TrackRoute',
         'verify' => ['kind' => 'custom', 'class' => $namespace.'Stats\\BeaconCheck'], 'maxBody' => 2048, 'throttle' => 120,
-    ],
-    [
-        'id' => 'script', 'method' => 'GET', 'path' => '/{code}/tracking.js', 'handler' => $namespace.'Stats\\TrackingScript',
-        'cache' => ['query' => [], 'varyAccept' => false, 'lifetime' => 3600],
     ],
 ];
 $manifest['jobs'] = [
@@ -54,6 +50,8 @@ $manifest['contributes'] = [
         'places' => ['regions', 'articles'],
         'fields' => [['key' => 'ad', 'type' => 'choice', 'label' => 'Ad', 'description' => 'Ads that fit this space come first.', 'required' => true]],
     ]],
+    // For ads that place themselves, Placer::counting() asks for it. A card brings it each time, and it reports only the ads marked for counting.
+    'scripts' => [['output' => 'insertion:counting', 'file' => 'resources/tracking.js'], ['output' => 'card:ad', 'file' => 'resources/tracking.js']],
     'pages' => [
         ['id' => 'place-sketch', 'label' => 'How it looks, roughly', 'icon' => 'layout-template', 'place' => 'form-preview', 'entry' => 'dist/place-sketch.js'],
         ['id' => 'ad-preview', 'label' => 'Preview', 'icon' => 'eye', 'place' => 'form-preview', 'entry' => 'dist/ad-preview.js'],

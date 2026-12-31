@@ -9,6 +9,7 @@ use Teme\Contracts\Insertions\ArticleFacts;
 use Teme\Contracts\Insertions\Insertion;
 use Teme\Contracts\Insertions\PageFacts;
 use Teme\Contracts\Insertions\PageInsertion;
+use Teme\Contracts\Insertions\PagePosition;
 
 /**
  * Turns the ads that are on into what Teme should draw on one page: those whose rules fit it, each with
@@ -59,5 +60,16 @@ final class Placer
         }
 
         return $insertions;
+    }
+
+    /**
+     * What a page draws to get resources/tracking.js: Teme links the script that the manifest declares for
+     * this insertion. Nothing to see, and nothing at all while counting is off.
+     *
+     * @return list<PageInsertion>
+     */
+    public static function counting(Look $look): array
+    {
+        return $look->counting ? [new PageInsertion('adplacr.counting', PagePosition::bodyEnd(), '<span hidden data-adplacr-counting="1"></span>')] : [];
     }
 }

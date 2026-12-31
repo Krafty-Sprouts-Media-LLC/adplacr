@@ -2,6 +2,11 @@
 
 Each version's changes, newest first.
 
+## 0.4.0 — not released
+
+- **Ready for Teme 5,** and still at home on Teme 4.3 and later.
+- **Teme now serves the small script that counts views and clicks,** as it does for other plugins, so the update asks you to let Ad Placr run its own code in visitors' browsers. It is the same script, and it does nothing while counting is off.
+
 ## 0.3.7 — 2026-12-31
 
 - **Responsive ads load with an alignment set.** Left, Center and Right, and the code for phones, gave the ad's box no width before an ad was in it, so code that measures its space first, such as Ad.Plus and other responsive units, found no size that fits and showed nothing.

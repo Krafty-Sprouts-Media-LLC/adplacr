@@ -21,7 +21,7 @@ Places your ad code inside your articles, at the paragraph or heading you choose
 Ad Placr needs Teme 4.3 or later.
 
 1. Open **Plugins › Add plugin**, find Ad Placr in the directory and install it.
-2. Turn it on and agree to what it asks for: to place ads in your articles and pages, to answer the public addresses that count views and clicks, to run background jobs, and to draw the sketch and preview on an ad's page.
+2. Turn it on and agree to what it asks for: to place ads in your articles and pages, to count views and clicks with a public address and a small script of its own in visitors' browsers, to run background jobs, and to draw the sketch and preview on an ad's page.
 
 **Ad Placr** is then in your menu.
 

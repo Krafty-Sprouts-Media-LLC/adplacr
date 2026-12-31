@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 use App\Domain\Site\CoreSiteInfo;
+use App\Domain\Site\Insertions\Operations\AllowPluginWebsite;
+use App\Domain\Site\Insertions\Operations\Input\AllowPluginWebsiteInput;
+use App\Domain\Support\Security\Elevation;
+use App\Domain\Support\Security\OperatorElevation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use KraftySprouts\AdPlacr\Admin\AdsArea;
@@ -183,9 +187,34 @@ it('asks for an ad\'s inline script and website to be approved, as the form show
     saveAd($this->ads, 'Network', ['code' => '<script async src="https://ads.example.net/a.js"></script><script>window.adUnit=1</script><ins>K</ins>']);
     $this->publish('A story', options: ['body' => story()]);
 
-    expect(html($this, '/a-story/'))->toContain('ads.example.net/a.js')->not->toContain('window.adUnit=1')
+    expect(html($this, '/a-story/'))->toContain('<ins>K</ins>')->not->toContain('window.adUnit=1')
         ->and(DB::table('plugin_scripts')->where('plugin_code', 'adplacr')->pluck('script')->all())->toBe(['window.adUnit=1'])
         ->and(DB::table('plugin_websites')->where('plugin_code', 'adplacr')->pluck('host')->all())->toBe(['ads.example.net']);
+
+    // Teme 5 leaves the website's script out of the page until a person allows it.
+    app()->instance(Elevation::class, new OperatorElevation);
+    app(AllowPluginWebsite::class)->execute(new AllowPluginWebsiteInput('adplacr', 'script', 'ads.example.net', (string) $this->person('administrator')->id));
+
+    expect(html($this, '/a-story/'))->toContain('https://ads.example.net/a.js');
+});
+
+it('has Teme link the counting script on a page with an ad, placed or as a card, and nowhere else', function (): void {
+    $this->ads->enable();
+    $script = '#<script type="module" defer src="[^"]*/adplacr/resources/tracking\.js\?v=#';
+    $this->publish('No ad', options: ['body' => story()]);
+
+    expect(html($this, '/no-ad/'))->not->toContain('tracking.js');
+
+    $id = saveAd($this->ads, 'By hand', ['area' => 'hand', 'code' => 'HAND-AD']);
+    $this->publish('Carded', options: ['cards' => [['card' => 'adplacr:ad', 'values' => ['ad' => $id]]]]);
+
+    expect(html($this, '/carded/'))->toMatch($script)->not->toContain('data-adplacr-count')
+        ->and(html($this, '/no-ad/'))->not->toContain('tracking.js');
+
+    $this->ads->changeSettings(['analytics_enabled' => true]);
+    saveAd($this->ads, 'Placed');
+
+    expect(html($this, '/no-ad/'))->toMatch($script)->toContain('data-adplacr-count="1"');
 });
 
 it('counts views and clicks only while counting is on, for an ad and version that show', function (): void {

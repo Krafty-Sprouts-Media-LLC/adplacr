@@ -11,11 +11,16 @@ namespace KraftySprouts\AdPlacr\Ads;
  */
 final readonly class Renderer
 {
-    private const string SLOT_VISIBLE = 'display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;box-sizing:border-box!important;';
+    /** On phones, the code for phones: the whole width, and in the middle. */
+    private const string SLOT_VISIBLE = 'display:block!important;width:100%!important;box-sizing:border-box!important;text-align:center;text-align:-moz-center;text-align:-webkit-center;';
 
-    private const string ALIGN_CSS = '.adplacr-align{display:flex;width:100%}.adplacr-align--left{justify-content:flex-start}'
-        .'.adplacr-align--center{justify-content:center}.adplacr-align--right{justify-content:flex-end}'
-        .'.adplacr-align>.adplacr__slot{max-width:100%}';
+    /**
+     * Moves the ad without shrinking the box around it: responsive code measures that box before there is an
+     * ad, and flex or grid would make it 0 wide. The prefixed values also move blocks, as `center` alone doesn't.
+     */
+    private const string ALIGN_CSS = '.adplacr-align--left{text-align:left;text-align:-moz-left;text-align:-webkit-left}'
+        .'.adplacr-align--center{text-align:center;text-align:-moz-center;text-align:-webkit-center}'
+        .'.adplacr-align--right{text-align:right;text-align:-moz-right;text-align:-webkit-right}';
 
     /**
      * Keeps an ad wider than its place from widening the page. `clip`, since `hidden` would stop an ad that

@@ -2,6 +2,11 @@
 
 Each version's changes, newest first.
 
+## 0.3.7 — 2026-12-31
+
+- **Responsive ads load with an alignment set.** Left, Center and Right, and the code for phones, gave the ad's box no width before an ad was in it, so code that measures its space first, such as Ad.Plus and other responsive units, found no size that fits and showed nothing.
+- Text in an ad follows the alignment you choose for it.
+
 ## 0.3.6 — 2026-12-28
 
 - **An ad wider than an article's text no longer makes the page slide sideways** on small phones, on any theme (#4).

@@ -33,6 +33,13 @@ it('never lets an ad wider than its place widen the page, aligned or not', funct
     'on every page' => [['area' => 'page', 'spot_page' => 'top']],
 ]);
 
+it('leaves an aligned ad the whole width of its place, which responsive code measures before an ad is there', function (string $alignment): void {
+    // Flex and grid shrink an empty box to nothing, and the code then finds no size that fits.
+    expect(drawn(['alignment' => $alignment, 'own_mobile' => true, 'mobile_code' => '<ins>m</ins>']))
+        ->toContain('adplacr-align--'.$alignment)->toContain('text-align:-webkit-'.$alignment)
+        ->not->toContain('flex')->not->toContain('grid');
+})->with(['left', 'center', 'right']);
+
 it('gives an ad stuck to the screen no space above or below, whatever was saved', function (string $spot): void {
     expect(drawn(['area' => 'fixed', 'spot_fixed' => $spot, 'space_above' => 24, 'space_below' => 24]))->not->toContain('margin-top')->not->toContain('margin-bottom');
 })->with(['bar_bottom', 'bar_top', 'rail_left', 'rail_right']);

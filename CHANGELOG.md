@@ -2,7 +2,7 @@
 
 Each version's changes, newest first.
 
-## 0.4.0 — not released
+## 0.4.0 — 2027-01-01
 
 - **Ready for Teme 5,** and still at home on Teme 4.3 and later.
 - **Teme now serves the small script that counts views and clicks,** as it does for other plugins, so the update asks you to let Ad Placr run its own code in visitors' browsers. It is the same script, and it does nothing while counting is off.

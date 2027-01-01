@@ -1,11 +1,12 @@
 /**
  * Ad Placr: reports an impression when an ad is at least half visible, and a click when it is clicked.
  * Each is sent once per ad on the page. No cookies, no personal data; a failed report is ignored.
+ * Teme adds it to a page with an ad's card also while counting is off. No ad is marked then, and it does nothing.
  */
 (function () {
     'use strict';
 
-    /* Every ad brings this script, so only the first copy on a page does anything. */
+    /* An ad's card and an ad that places itself can each bring this script: only the first does anything. */
     if (window.adplacrTracking) {
         return;
     }
@@ -13,7 +14,7 @@
     window.adplacrTracking = true;
 
     var adplacrUrl = '/adplacr/track';
-    var adplacrSelector = '.adplacr[data-ad-id][data-version-id]';
+    var adplacrSelector = '.adplacr[data-adplacr-count][data-ad-id][data-version-id]';
 
     function adplacrSend(event, el) {
         var ad = parseInt(el.getAttribute('data-ad-id') || '0', 10);

@@ -69,8 +69,9 @@ final readonly class Renderer
 
         return ($css !== '' ? '<style>'.$css.'</style>' : '')
             .'<div class="adplacr adplacr-ad-'.$ad->id.' adplacr-pos-'.$ad->spot.'" data-ad-id="'.$ad->id.'" data-version-id="'.$version->id.'"'
-            .($style !== '' ? ' style="'.$style.'"' : '').'>'.$inner.'</div>'
-            .($this->look->counting ? '<script src="/adplacr/tracking.js" defer></script>' : '');
+            // What resources/tracking.js looks for: it reports only the ads that have it.
+            .($this->look->counting ? ' data-adplacr-count="1"' : '')
+            .($style !== '' ? ' style="'.$style.'"' : '').'>'.$inner.'</div>';
     }
 
     /**

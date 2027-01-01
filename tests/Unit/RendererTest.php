@@ -80,8 +80,9 @@ it('gives code for the head as it is, with nothing around it', function (): void
     expect(drawn(['area' => 'page', 'spot_page' => 'head', 'code' => '<meta name="x" content="y">'], new Look(label: 'Ad', counting: true)))->toBe('<meta name="x" content="y">');
 });
 
-it('brings the counting script only while counting is on', function (): void {
-    expect(drawn([], new Look(counting: true)))->toContain('<script src="/adplacr/tracking.js" defer></script>')->and(drawn())->not->toContain('tracking.js');
+it('marks an ad for counting only while counting is on, and writes no script of its own', function (): void {
+    expect(drawn([], new Look(counting: true)))->toContain(' data-adplacr-count="1"')->not->toContain('<script')
+        ->and(drawn())->not->toContain('data-adplacr-count');
 });
 
 it('keeps the tablet width above the phone width', function (): void {

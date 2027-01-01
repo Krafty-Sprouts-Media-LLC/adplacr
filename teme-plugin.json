@@ -4,9 +4,9 @@
     "code": "adplacr",
     "label": "Ad Placr",
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
-    "version": "0.3.7",
+    "version": "0.4.0",
     "requires": {
-        "teme": "^1.38"
+        "teme": "^1.38 || ^2.0"
     },
     "plugin": "KraftySprouts\\AdPlacr\\AdPlacr",
     "capabilities": [
@@ -14,7 +14,8 @@
         "pages.insert",
         "routes.public",
         "jobs",
-        "admin.code"
+        "admin.code",
+        "site.scripts"
     ],
     "author": "Krafty Sprouts Media, LLC",
     "license": "GPL-2.0-or-later",
@@ -1281,6 +1282,16 @@
                 ]
             }
         ],
+        "scripts": [
+            {
+                "output": "insertion:counting",
+                "file": "resources/tracking.js"
+            },
+            {
+                "output": "card:ad",
+                "file": "resources/tracking.js"
+            }
+        ],
         "pages": [
             {
                 "id": "place-sketch",
@@ -2333,17 +2344,6 @@
             },
             "maxBody": 2048,
             "throttle": 120
-        },
-        {
-            "id": "script",
-            "method": "GET",
-            "path": "/{code}/tracking.js",
-            "handler": "KraftySprouts\\AdPlacr\\Stats\\TrackingScript",
-            "cache": {
-                "query": [],
-                "varyAccept": false,
-                "lifetime": 3600
-            }
         }
     ],
     "jobs": [

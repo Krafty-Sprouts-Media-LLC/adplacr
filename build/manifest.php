@@ -75,7 +75,7 @@ $manifest['contributes'] = [
                         $column('views', 'Views, 30 days', 'number', true), $column('clicks', 'Clicks', 'number', true), $column('rate', 'Click rate', 'text'),
                     ],
                     'filters' => [
-                        ['id' => 'status', 'label' => 'Status', 'options' => ['on' => 'On', 'waiting' => 'Not started', 'ended' => 'Ended', 'off' => 'Off']],
+                        ['id' => 'status', 'label' => 'Status', 'options' => ['on' => 'On', 'blocked' => 'Needs approval', 'waiting' => 'Not started', 'ended' => 'Ended', 'off' => 'Off']],
                         ['id' => 'area', 'label' => 'Place', 'options' => ['article' => 'Inside articles', 'hand' => 'By hand', 'lists' => 'In lists', 'fixed' => 'Stuck to the screen', 'page' => 'Whole site']],
                     ],
                     'rowActions' => ['edit', 'duplicate', 'enable', 'disable', 'delete'], 'bulkActions' => ['enable', 'disable', 'delete'],

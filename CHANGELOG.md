@@ -2,6 +2,13 @@
 
 Each version's changes, newest first.
 
+## 0.5.0 — 2027-01-01
+
+Needs Teme 5. A site on Teme 4 keeps 0.4.0.
+
+- **Places lists every space in your theme that takes an ad,** with its size and the ads in it, so you can see which are empty.
+- **An ad that is on but can stay blank says so.** The Ads list, the ad's own page and Places show **Needs approval** and name what nobody has allowed yet, or what was refused. The Ads list can show only the ones that wait.
+
 ## 0.4.0 — 2027-01-01
 
 - **Ready for Teme 5,** and still at home on Teme 4.3 and later.

@@ -18,7 +18,7 @@ Places your ad code inside your articles, at the paragraph or heading you choose
 
 ## Install
 
-Ad Placr needs Teme 4.3 or later.
+Ad Placr needs Teme 5. A site on Teme 4.3 or later gets version 0.4.0.
 
 1. Open **Plugins › Add plugin**, find Ad Placr in the directory and install it.
 2. Turn it on and agree to what it asks for: to place ads in your articles and pages, to count views and clicks with a public address and a small script of its own in visitors' browsers, to run background jobs, and to draw the sketch and preview on an ad's page.
@@ -34,11 +34,11 @@ Ad Placr needs Teme 4.3 or later.
 5. Under the ad code, allow the websites the ad loads from, and approve any script written inside the code. You need permission to change site code, and Teme asks for your password.
 6. Open an article and check that the ad shows.
 
-**Until you do step 5, browsers may block the ad.** Teme lets an ad load only from websites you have allowed, and removes any script nobody has approved. If you change a script, even by one character, approve it again.
+**Until you do step 5, browsers may block the ad.** Teme lets an ad load only from websites you have allowed, and removes any script nobody has approved. If you change a script, even by one character, approve it again. An ad that is on and still waits says **Needs approval** in the **Ads** list and on its own page, with what it waits for.
 
 ### Put an ad in one of your theme's spaces
 
-Open **Structure › Regions**, add an **Ad** card to a space and choose the ad. The ones that fit the space's size come first. A theme can limit which cards a space takes; if **Ad** isn't offered there, the theme has to allow `adplacr:ad`.
+**Ad Placr › Places** lists the spaces your theme has for ads, and which are empty. To fill one, open **Structure › Regions**, add an **Ad** card to it and choose the ad. The ones that fit the space's size come first. A theme can limit which cards a space takes; if **Ad** isn't offered there, the theme has to allow `adplacr:ad`.
 
 ### Put an ad at one exact spot in an article
 

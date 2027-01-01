@@ -7,6 +7,7 @@ namespace KraftySprouts\AdPlacr\Admin;
 use DateTimeImmutable;
 use DateTimeZone;
 use KraftySprouts\AdPlacr\Ads\Ad;
+use KraftySprouts\AdPlacr\Ads\Approvals;
 use KraftySprouts\AdPlacr\Ads\Placement;
 use KraftySprouts\AdPlacr\Stats\Counter;
 use KraftySprouts\AdPlacr\Store\AdStore;
@@ -52,7 +53,7 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
         'page' => ['Whole site', 'Every page, unless you limit it.'],
     ];
 
-    public function __construct(private SiteInfo $site, private CardsChanged $cards) {}
+    public function __construct(private SiteInfo $site, private CardsChanged $cards, private Spaces $spaces, private Approvals $approvals) {}
 
     public function figures(string $page, string $block, AreaContext $context): array
     {
@@ -92,10 +93,11 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
     {
         $counts = $query->period === null ? self::lastThirtyDays() : Counter::byAd($query->period->start, $query->period->end);
         $byHand = self::byHand();
-        $ads = array_filter(AdStore::all($query->search), static function (object $ad) use ($query): bool {
+        $ads = array_filter(AdStore::all($query->search), function (object $ad) use ($query): bool {
             $status = $query->filters['status'] ?? '';
+            $fits = $status === 'blocked' ? $this->blocked($ad) !== '' : in_array($status, ['', self::status($ad)[0]], true);
 
-            return ($status === '' || self::status($ad)[0] === $status) && in_array($query->filters['area'] ?? '', ['', $ad->area], true);
+            return $fits && in_array($query->filters['area'] ?? '', ['', $ad->area], true);
         });
 
         // The overview's table is the best ads of its period; a table with no period starts by name.
@@ -114,14 +116,14 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
 
         $shown = array_slice(array_values($ads), ($query->page - 1) * $query->perPage, $query->perPage);
 
-        return new RowPage(array_map(static fn (object $ad): Row => self::adRow($ad, $counts, $byHand), $shown), count($ads));
+        return new RowPage(array_map(fn (object $ad): Row => $this->adRow($ad, $counts, $byHand), $shown), count($ads));
     }
 
     public function row(string $record, string $id, AreaContext $context): ?Row
     {
         $ad = AdStore::find($id);
 
-        return $ad === null ? null : self::adRow($ad, self::lastThirtyDays(), self::byHand());
+        return $ad === null ? null : $this->adRow($ad, self::lastThirtyDays(), self::byHand());
     }
 
     public function values(string $record, string $id, AreaContext $context): ?array
@@ -210,8 +212,9 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
         }
 
         [, $words, $tone] = self::status($ad);
+        $blocked = $this->blocked($ad);
 
-        return new RecordHeader($words, $tone, array_values(array_filter([self::place($ad, self::byHand()), self::versionsLine($ad)])));
+        return new RecordHeader($blocked === '' ? $words : $blocked, $blocked === '' ? $tone : 'warn', array_values(array_filter([$this->missingLine($ad), self::place($ad, self::byHand()), self::versionsLine($ad)])));
     }
 
     public function fieldChoices(string $form, string $field): array
@@ -243,29 +246,34 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
 
         foreach (self::AREAS as $area => [$label, $tip]) {
             $names = array_map(static fn (object $ad): string => $ad->name, array_filter($ads, static fn (object $ad): bool => $ad->area === $area && self::status($ad)[0] === 'on'));
-            $rules[$label] = $names === [] ? "None yet. {$tip}" : self::some($names);
+            $rules[$label] = $names === [] ? "None yet. {$tip}" : Words::some($names);
         }
 
-        $spaces = [];
+        $placed = [];
         $articles = [];
 
         foreach (AdStore::placedByHand() as $card) {
             if ($card->region !== null) {
-                $spaces["{$card->region} ({$card->theme})"][] = $card->name;
+                $placed[(string) $card->theme][$card->region][] = $card->name;
             } elseif (count($articles) < 30) {
                 $articles["{$card->name}, card ".(count($articles) + 1)] = PartLink::toItem('Open the article', $card->item_id);
             }
         }
 
-        $spaces = array_map(self::some(...), array_slice($spaces, 0, 30));
+        $blocked = [];
+
+        foreach ($ads as $ad) {
+            if ($this->blocked($ad) !== '' && count($blocked) < 30) {
+                $blocked[$ad->name] = $this->missingLine($ad);
+            }
+        }
 
         return [
             Part::small('Where ads are on your site now. An ad that is off isn’t listed under your rules.'),
+            ...($blocked === [] ? [] : [Part::values('On, but can stay blank', $blocked), Part::small('Open the ad. What it waits for is under its ad code.')]),
             Part::values('Placed by your rules', $rules),
             Part::text('Change an ad’s place', 'Open the ad, and choose under Where it appears.', PartButton::open('Go to Ads', 'ads')),
-            ...($spaces === []
-                ? [Part::nothingYet('No ads in your theme’s spaces', 'Open Structure › Regions, add an Ad card to a space, and choose an ad. The ones that fit come first.')]
-                : [Part::values('In your theme’s regions', $spaces), Part::small('To change these, open Structure › Regions.')]),
+            ...$this->spaces->parts($placed),
             ...($articles === [] ? [] : [Part::values('In single articles', $articles)]),
         ];
     }
@@ -293,6 +301,37 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
         };
     }
 
+    /** Why an ad that is on can stay blank, in two or three words; empty when nothing it loads is missing. */
+    private function blocked(object $ad): string
+    {
+        if (self::status($ad)[0] !== 'on') {
+            return '';
+        }
+
+        $missing = $this->approvals->missing($ad->data);
+
+        return match (true) {
+            $missing['waiting'] !== [] => 'Needs approval',
+            $missing['refused'] !== [] => 'Not allowed to load',
+            default => '',
+        };
+    }
+
+    /** What nobody has allowed for an ad that is on, or refused; empty when there is nothing. */
+    private function missingLine(object $ad): string
+    {
+        if ($this->blocked($ad) === '') {
+            return '';
+        }
+
+        $missing = $this->approvals->missing($ad->data);
+
+        return implode('. ', array_filter([
+            $missing['waiting'] === [] ? '' : 'To allow: '.Words::some($missing['waiting']),
+            $missing['refused'] === [] ? '' : 'Refused: '.Words::some($missing['refused']),
+        ]));
+    }
+
     /** @param  array<int, list<string>>  $byHand */
     private static function place(object $ad, array $byHand): string
     {
@@ -300,7 +339,7 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
             return Placement::words($ad->data);
         }
 
-        return isset($byHand[$ad->id]) ? 'Placed by hand: '.self::some($byHand[$ad->id]) : 'Not placed yet';
+        return isset($byHand[$ad->id]) ? 'Placed by hand: '.Words::some($byHand[$ad->id]) : 'Not placed yet';
     }
 
     /** @return array<int, list<string>> where each ad was placed by hand, by ad id */
@@ -319,16 +358,17 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
      * @param  array<int, array{views: int, clicks: int}>  $counts
      * @param  array<int, list<string>>  $byHand
      */
-    private static function adRow(object $ad, array $counts, array $byHand): Row
+    private function adRow(object $ad, array $counts, array $byHand): Row
     {
         [$state, $words] = self::status($ad);
         $views = $counts[$ad->id]['views'] ?? 0;
         $clicks = $counts[$ad->id]['clicks'] ?? 0;
+        $note = $state === 'on' || $words === 'Off' ? $this->blocked($ad) : $words;
 
         return new Row((string) $ad->id, [
             'name' => Cell::text($ad->name),
             // The switch says on or off; only what it can't say stands beside the place.
-            'place' => Cell::text(self::place($ad, $byHand).($state === 'on' || $words === 'Off' ? '' : " · {$words}")),
+            'place' => Cell::text(self::place($ad, $byHand).($note === '' ? '' : " · {$note}")),
             'live' => Cell::onOff($ad->live),
             'views' => Cell::number($views),
             'clicks' => Cell::number($clicks),
@@ -436,14 +476,6 @@ final readonly class AdsArea implements DrawsPageParts, HasAreaCounts, HasAreaEa
     private static function lastThirtyDays(): array
     {
         return Counter::byAd(gmdate('Y-m-d', time() - 29 * 86400), gmdate('Y-m-d'));
-    }
-
-    /** @param  array<array-key, string>  $names */
-    private static function some(array $names): string
-    {
-        $names = array_values(array_unique($names));
-
-        return implode(', ', array_slice($names, 0, 5)).(count($names) > 5 ? ' and '.(count($names) - 5).' more' : '');
     }
 
     private function duplicate(object $ad): void

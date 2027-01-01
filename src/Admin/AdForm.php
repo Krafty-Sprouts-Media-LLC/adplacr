@@ -25,7 +25,7 @@ final class AdForm
         'min_length' => "Short lines, such as a one-line introduction, count as paragraphs too. With 80 here, a paragraph of fewer than 80 characters isn’t counted, so the ad lands after a real one.\nUse 1 to skip only blank lines.",
         'heading_level' => '2 is the usual heading inside an article, and 3 is a smaller one under it. The article’s own title isn’t counted.',
         'limit' => "Tick it to choose by content type, language, category, tag or address. What you fill in works together: with a category and a language, an article needs both.\nIn one box, any of the ones you choose is enough. A Never box always wins.",
-        'only_paths' => "The part of the address after your site’s name. /reviews/ matches every address with /reviews/ in it. Capital letters make no difference.",
+        'only_paths' => 'The part of the address after your site’s name. /reviews/ matches every address with /reviews/ in it. Capital letters make no difference.',
         'devices' => 'The width of the screen decides which one a visitor has. You can change the widths in Ad Placr’s Settings.',
     ];
 

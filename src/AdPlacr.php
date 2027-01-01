@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace KraftySprouts\AdPlacr;
 
 use KraftySprouts\AdPlacr\Admin\AdsArea;
+use KraftySprouts\AdPlacr\Admin\Spaces;
+use KraftySprouts\AdPlacr\Ads\Approvals;
 use KraftySprouts\AdPlacr\Ads\Look;
 use KraftySprouts\AdPlacr\Ads\Placer;
 use KraftySprouts\AdPlacr\Cards\AdCard;
@@ -19,7 +21,9 @@ use Teme\Contracts\Admin\PluginArea;
 use Teme\Contracts\Cards\CardsChanged;
 use Teme\Contracts\Cards\CardsSaved;
 use Teme\Contracts\Cards\HasCards;
+use Teme\Contracts\Cards\ThemeRegions;
 use Teme\Contracts\Hooks\Hooks;
+use Teme\Contracts\Insertions\ApprovalStates;
 use Teme\Contracts\Insertions\ArticleFacts;
 use Teme\Contracts\Insertions\InsertionContributor;
 use Teme\Contracts\Insertions\InsertionsChanged;
@@ -46,6 +50,8 @@ final readonly class AdPlacr implements HasCards, HasPluginArea, HasPluginPages,
         private SiteInfo $site,
         private InsertionsChanged $insertionsChanged,
         private CardsChanged $cardsChanged,
+        private ThemeRegions $themeRegions,
+        private ApprovalStates $approvalStates,
     ) {}
 
     public function register(Hooks $hooks): void
@@ -82,7 +88,7 @@ final readonly class AdPlacr implements HasCards, HasPluginArea, HasPluginPages,
 
     public function pluginArea(): PluginArea
     {
-        return new AdsArea($this->site, $this->cardsChanged);
+        return new AdsArea($this->site, $this->cardsChanged, new Spaces($this->themeRegions), new Approvals($this->approvalStates));
     }
 
     public function precedence(): string

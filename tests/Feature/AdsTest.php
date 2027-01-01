@@ -2,18 +2,20 @@
 
 declare(strict_types=1);
 
-use App\Domain\Site\CoreSiteInfo;
+use App\Domain\Plugins\LoadedPlugins;
 use App\Domain\Site\Insertions\Operations\AllowPluginWebsite;
 use App\Domain\Site\Insertions\Operations\Input\AllowPluginWebsiteInput;
+use App\Domain\Site\Insertions\Operations\Input\RefusePluginWebsiteInput;
+use App\Domain\Site\Insertions\Operations\RefusePluginWebsite;
 use App\Domain\Support\Security\Elevation;
 use App\Domain\Support\Security\OperatorElevation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use KraftySprouts\AdPlacr\Admin\AdsArea;
 use Teme\Contracts\Admin\AreaContext;
+use Teme\Contracts\Admin\Part;
 use Teme\Contracts\Admin\Row;
 use Teme\Contracts\Admin\TableQuery;
-use Teme\Contracts\Cards\CardsChanged;
 use Teme\Contracts\Lists\Cell;
 use Teme\Testing\PluginUnderTest;
 use Teme\Testing\TemeTestCase;
@@ -34,6 +36,22 @@ beforeEach(function (): void {
 function saveAd(PluginUnderTest $plugin, string $name, array $over = [], ?string $id = null): string
 {
     return $plugin->area()->save('ad', $id, adData($over) + ['name' => $name, 'live' => true, 'size' => 'any'])['id'];
+}
+
+/** The area as the running plugin hands it to Teme, with the services Teme gave it. */
+function runningArea(): AdsArea
+{
+    return app(LoadedPlugins::class)->running()['krafty-sprouts/adplacr']->pluginArea();
+}
+
+/** @return array<string, string> the names and values of the Places page, whatever part holds them */
+function placesPage(): array
+{
+    $values = function (array $parts) use (&$values): array {
+        return array_merge(...array_map(fn (Part $part): array => [...($part->data['values'] ?? []), ...$values(array_merge(...array_column($part->inside, 'parts')))], $parts), ...[[]]);
+    };
+
+    return $values(runningArea()->parts('places', new AreaContext('1', 'en', 'UTC')));
 }
 
 /** What the page at this address holds. */
@@ -168,10 +186,7 @@ it('lists ads with their place and state, finds them by name, and copies one tha
     [$on, $off] = [Cell::onOff(true)->value, Cell::onOff(false)->value];
     $this->ads->area()->act('ad', 'duplicate', [$id]);
     // The kit reads the overview's table, which has no state; the Ads page's rows come from the same method.
-    $area = new AdsArea(app(CoreSiteInfo::class), new class implements CardsChanged
-    {
-        public function notify(?array $contentIds = null): void {}
-    });
+    $area = runningArea();
     $rows = fn (array $filters = [], ?string $sort = null) => $area->rows('ad', new TableQuery(1, 25, '', $filters, $sort, 'desc'), new AreaContext('1', 'en', 'UTC'))->rows;
     $cells = array_map(fn (Row $row): array => [$row->cells['name']->value, $row->cells['place']->value, $row->cells['live']->value], $rows());
 
@@ -196,6 +211,49 @@ it('asks for an ad\'s inline script and website to be approved, as the form show
     app(AllowPluginWebsite::class)->execute(new AllowPluginWebsiteInput('adplacr', 'script', 'ads.example.net', (string) $this->person('administrator')->id));
 
     expect(html($this, '/a-story/'))->toContain('https://ads.example.net/a.js');
+});
+
+it('says an ad that is on needs approval until its website and script are allowed, and when one is refused', function (): void {
+    $this->ads->enable();
+    $code = '<script async src="https://ads.example.net/a.js"></script><script>window.adUnit=2</script>';
+    $id = saveAd($this->ads, 'Network', ['code' => $code]);
+    saveAd($this->ads, 'Off', ['code' => $code, 'live' => false]);
+    saveAd($this->ads, 'Plain');
+    $context = new AreaContext('1', 'en', 'UTC');
+    $place = fn (): string => runningArea()->row('ad', $id, $context)->cells['place']->value;
+    $names = fn (): array => array_map(fn (Row $row): string => $row->cells['name']->value, runningArea()->rows('ad', new TableQuery(1, 25, '', ['status' => 'blocked'], null, 'asc'), $context)->rows);
+
+    expect($place())->toBe('After paragraph 2 · Needs approval')
+        ->and($names())->toBe(['Network'])
+        ->and(runningArea()->header('ad', $id, $context)->status)->toBe('Needs approval')
+        ->and(runningArea()->header('ad', $id, $context)->meta[0])->toBe('To allow: ads.example.net, a script')
+        ->and(placesPage()['Network'])->toBe('To allow: ads.example.net, a script');
+
+    app()->instance(Elevation::class, new OperatorElevation);
+    $person = (string) $this->person('administrator')->id;
+    app(AllowPluginWebsite::class)->execute(new AllowPluginWebsiteInput('adplacr', 'script', 'ads.example.net', $person));
+
+    expect(runningArea()->header('ad', $id, $context)->meta[0])->toBe('To allow: a script');
+
+    DB::table('plugin_scripts')->where('plugin_code', 'adplacr')->update(['state' => 'approved']);
+
+    expect($place())->toBe('After paragraph 2')->and($names())->toBe([])->and(placesPage())->not->toHaveKey('Network')
+        ->and(runningArea()->header('ad', $id, $context)->status)->toBe('On');
+
+    $other = saveAd($this->ads, 'Refused', ['code' => '<iframe src="https://frames.example.org/x"></iframe>']);
+    app(RefusePluginWebsite::class)->execute(new RefusePluginWebsiteInput((string) DB::table('plugin_websites')->where('host', 'frames.example.org')->value('id'), $person));
+
+    expect(runningArea()->header('ad', $other, $context))->status->toBe('Not allowed to load')->meta->toContain('Refused: frames.example.org');
+});
+
+it('lists the theme\'s spaces that take an ad, empty ones too, and the ads in them', function (): void {
+    $this->ads->enable();
+    $id = saveAd($this->ads, 'By hand', ['area' => 'hand', 'code' => 'HAND-AD']);
+    $before = placesPage();
+    $this->theme('default')->fillRegion('after-content', [['type' => 'plugin-card', 'attrs' => ['card' => 'adplacr:ad', 'values' => ['ad' => $id]]]]);
+    $after = array_diff_assoc(placesPage(), $before);
+
+    expect($before)->toContain('Empty')->and(array_values($after))->toBe(['By hand']);
 });
 
 it('has Teme link the counting script on a page with an ad, placed or as a card, and nowhere else', function (): void {

@@ -4,9 +4,9 @@
     "code": "adplacr",
     "label": "Ad Placr",
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "requires": {
-        "teme": "^1.38 || ^2.0"
+        "teme": "^2.0"
     },
     "plugin": "KraftySprouts\\AdPlacr\\AdPlacr",
     "capabilities": [
@@ -1469,6 +1469,7 @@
                                     "label": "Status",
                                     "options": {
                                         "on": "On",
+                                        "blocked": "Needs approval",
                                         "waiting": "Not started",
                                         "ended": "Ended",
                                         "off": "Off"

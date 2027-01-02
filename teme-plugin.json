@@ -4,7 +4,7 @@
     "code": "adplacr",
     "label": "Ad Placr",
     "description": "Places your ad code inside articles, at the paragraph or heading you choose.",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "requires": {
         "teme": "^2.0"
     },
@@ -1441,7 +1441,7 @@
                         {
                             "type": "figures",
                             "id": "totals",
-                            "empty": "Nothing counted yet. Counting is turned on under Settings.",
+                            "empty": "Nothing counted yet. To start, turn on Count views and clicks in Settings.",
                             "items": [
                                 {
                                     "id": "views",
@@ -2407,7 +2407,7 @@
                             {
                                 "type": "figures",
                                 "id": "ad-totals",
-                                "empty": "Nothing counted yet. Counting is turned on under Settings.",
+                                "empty": "Nothing counted yet. To start, turn on Count views and clicks in Settings.",
                                 "items": [
                                     {
                                         "id": "views",

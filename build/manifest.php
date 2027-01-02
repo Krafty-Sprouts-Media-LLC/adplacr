@@ -37,7 +37,7 @@ $manifest['hooks'] = ['CardsSaved'];
 
 $figures = [['id' => 'views', 'label' => 'Views', 'format' => 'number'], ['id' => 'clicks', 'label' => 'Clicks', 'format' => 'number'], ['id' => 'rate', 'label' => 'Click rate', 'format' => 'percent']];
 $series = [['id' => 'views', 'label' => 'Views'], ['id' => 'clicks', 'label' => 'Clicks']];
-$noCounts = 'Nothing counted yet. Counting is turned on under Settings.';
+$noCounts = 'Nothing counted yet. To start, turn on Count views and clicks in Settings.';
 $column = static fn (string $id, string $label, string $kind, bool $sortable = false): array => ['id' => $id, 'label' => $label, 'kind' => $kind] + ($sortable ? ['sortable' => true] : []);
 
 $manifest['contributes'] = [

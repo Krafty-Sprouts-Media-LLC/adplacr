@@ -2,6 +2,10 @@
 
 Each version's changes, newest first.
 
+## 0.6.0 — 2027-01-02
+
+- **AI apps connected to your site can work with your ads,** as far as you let them: list them, with where each goes and whether it is on, and turn one on or off. Turning one on or off shows what would change first. An app never gets an ad's code and can't change it (#8). The update asks you to agree to this.
+
 ## 0.5.0 — 2027-01-01
 
 Needs Teme 5. A site on Teme 4 keeps 0.4.0.

@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 use App\Domain\Plugins\LoadedPlugins;
+use App\Domain\Plugins\Operations\Input\PluginToolInput;
+use App\Domain\Plugins\Operations\PreviewPluginTool;
+use App\Domain\Plugins\Operations\RunPluginTool;
+use App\Domain\Plugins\Tools\PreviewedTool;
+use App\Domain\Plugins\Tools\ToolRefusal;
 use App\Domain\Site\Insertions\Operations\AllowPluginWebsite;
 use App\Domain\Site\Insertions\Operations\Input\AllowPluginWebsiteInput;
 use App\Domain\Site\Insertions\Operations\Input\RefusePluginWebsiteInput;
@@ -351,4 +356,70 @@ it('leaves nothing behind for the next request', function (): void {
     $this->publish('A story', options: ['body' => story()]);
 
     $this->assertWorkerSafe(['/', '/a-story/'], 40);
+});
+
+it('lists the ads for a connected app, with where they are and whether each is on, and never their code', function (): void {
+    $this->ads->enable();
+    $one = saveAd($this->ads, 'After two', ['code' => '<ins>SECRET-CODE</ins>']);
+    $two = saveAd($this->ads, 'Sidebar', ['area' => 'hand', 'live' => false]);
+    $ran = $this->ads->tool('list-ads');
+
+    expect($ran->refused)->toBeNull()
+        ->and($ran->output)->toBe(['ids' => [(int) $one, (int) $two], 'names' => ['After two', 'Sidebar'], 'places' => ['After paragraph 2', 'Not placed yet'], 'on' => [true, false], 'total' => 2])
+        ->and(json_encode($ran))->not->toContain('SECRET-CODE')
+        ->and($this->ads->tool('list-ads', ['search' => 'side'])->output['names'])->toBe(['Sidebar'])
+        ->and($this->ads->tool('list-ads', ['page' => 2])->output)->toMatchArray(['ids' => [], 'total' => 2]);
+});
+
+it('switches an ad for a connected app after saying what it would change, and redraws the pages', function (): void {
+    $this->ads->enable();
+    $id = (int) saveAd($this->ads, 'After two', ['code' => 'AD-ONE']);
+    $card = (int) saveAd($this->ads, 'By hand', ['area' => 'hand', 'code' => 'HAND-AD']);
+    $this->publish('A story', options: ['body' => story(), 'cards' => [['card' => 'adplacr:ad', 'values' => ['ad' => (string) $card]]]]);
+
+    expect(html($this, '/a-story/'))->toContain('AD-ONE')->toContain('HAND-AD');
+
+    $off = $this->ads->tool('switch-ad', ['id' => $id, 'on' => false]);
+    $this->ads->tool('switch-ad', ['id' => $card, 'on' => false]);
+
+    expect($off->changes)->toHaveCount(1)
+        ->and($off->changes[0]->what)->toBe('Turn the ad “After two” off')
+        ->and($off->output)->toBe(['id' => $id, 'on' => false, 'changed' => true])
+        ->and(html($this, '/a-story/'))->not->toContain('AD-ONE')->not->toContain('HAND-AD');
+
+    $again = $this->ads->tool('switch-ad', ['id' => $id, 'on' => false]);
+
+    expect($again->changes)->toBe([])->and($again->output['changed'])->toBeFalse()
+        ->and($this->ads->tool('switch-ad', ['id' => $id, 'on' => true])->summary)->toBe('“After two” is now on.')
+        ->and(html($this, '/a-story/'))->toContain('AD-ONE');
+});
+
+it('changes nothing when the app only previews, or runs without a preview', function (): void {
+    $this->ads->enable();
+    $id = (int) saveAd($this->ads, 'After two');
+    $call = new PluginToolInput('adplacr', 'switch-ad', ['id' => $id, 'on' => false], null, 'test-key', 'Test', true, (string) $this->person('administrator')->id, null);
+    $live = fn (): bool => (bool) DB::table('adplacr_ads')->where('id', $id)->value('live');
+
+    expect(app(PreviewPluginTool::class)->execute($call))->toBeInstanceOf(PreviewedTool::class)->and($live())->toBeTrue();
+
+    try {
+        $ran = app(RunPluginTool::class)->execute($call);
+    } catch (ToolRefusal $refusal) {
+        $ran = $refusal;
+    }
+
+    expect($ran)->toBeInstanceOf(ToolRefusal::class)->and($live())->toBeTrue();
+});
+
+it('refuses a connected app an ad with no code, one that is gone, and a person who may not manage ads', function (): void {
+    $this->ads->enable();
+    $empty = (int) saveAd($this->ads, 'Empty', ['code' => '', 'live' => false]);
+    $id = (int) saveAd($this->ads, 'After two');
+    $editor = $this->person('editor');
+
+    expect($this->ads->tool('switch-ad', ['id' => $empty, 'on' => true])->summary)->toContain('has no ad code yet')
+        ->and($this->ads->tool('switch-ad', ['id' => 999, 'on' => true])->summary)->toContain('No ad has that id')
+        ->and($this->ads->tool('list-ads', [], $editor)->refused)->not->toBeNull()
+        ->and($this->ads->tool('switch-ad', ['id' => $id, 'on' => false], $editor)->refused)->not->toBeNull()
+        ->and(DB::table('adplacr_ads')->pluck('live', 'id')->all())->toBe([$empty => false, $id => true]);
 });

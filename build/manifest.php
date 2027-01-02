@@ -18,7 +18,7 @@ $path = dirname(__DIR__).'/teme-plugin.json';
 $manifest = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
 $namespace = 'KraftySprouts\\AdPlacr\\';
 
-$manifest['capabilities'] = ['content.insert', 'pages.insert', 'routes.public', 'jobs', 'admin.code', 'site.scripts'];
+$manifest['capabilities'] = ['content.insert', 'pages.insert', 'routes.public', 'jobs', 'admin.code', 'site.scripts', 'tools'];
 $manifest['adminApi'] = 1;
 $manifest['routes'] = [
     [
@@ -52,6 +52,32 @@ $manifest['contributes'] = [
     ]],
     // For ads that place themselves, Placer::counting() asks for it. A card brings it each time, and it reports only the ads marked for counting.
     'scripts' => [['output' => 'insertion:counting', 'file' => 'resources/tracking.js'], ['output' => 'card:ad', 'file' => 'resources/tracking.js']],
+    'tools' => [
+        [
+            'id' => 'list-ads', 'label' => 'List ads', 'effect' => 'read', 'permission' => 'manage',
+            'description' => 'Every ad by name, 100 a page: its id, its name, where it goes and whether it is on. One ad is the same position in each list. An ad that is on but can stay blank, or has ended, says so in its place. Never gives the ad code.',
+            'input' => ['type' => 'object', 'properties' => [
+                'search' => ['type' => 'string', 'maxLength' => 120, 'description' => 'Only ads with this in their name.'],
+                'page' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 1000, 'description' => 'The page of ads, from 1.'],
+            ]],
+            'output' => ['type' => 'object', 'properties' => [
+                'ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'maxItems' => 100],
+                'names' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 100],
+                'places' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 100],
+                'on' => ['type' => 'array', 'items' => ['type' => 'boolean'], 'maxItems' => 100],
+                'total' => ['type' => 'integer', 'minimum' => 0, 'description' => 'How many ads there are on every page together.'],
+            ], 'required' => ['ids', 'names', 'places', 'on', 'total']],
+        ],
+        [
+            'id' => 'switch-ad', 'label' => 'Switch an ad on or off', 'effect' => 'write', 'permission' => 'manage',
+            'description' => 'Turns one ad on or off on the whole site. Refuses to turn on an ad with no code. It changes nothing else about the ad.',
+            'input' => ['type' => 'object', 'properties' => [
+                'id' => ['type' => 'integer', 'minimum' => 1, 'description' => 'The ad’s id, from list-ads.'],
+                'on' => ['type' => 'boolean', 'description' => 'True to turn it on, false to turn it off.'],
+            ], 'required' => ['id', 'on']],
+            'output' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'on' => ['type' => 'boolean'], 'changed' => ['type' => 'boolean']], 'required' => ['id', 'on', 'changed']],
+        ],
+    ],
     'pages' => [
         ['id' => 'place-sketch', 'label' => 'How it looks, roughly', 'icon' => 'layout-template', 'place' => 'form-preview', 'entry' => 'dist/place-sketch.js'],
         ['id' => 'ad-preview', 'label' => 'Preview', 'icon' => 'eye', 'place' => 'form-preview', 'entry' => 'dist/ad-preview.js'],

@@ -14,10 +14,11 @@ use KraftySprouts\AdPlacr\Jobs\DatesHandler;
 use KraftySprouts\AdPlacr\Jobs\MoveOldAdsHandler;
 use KraftySprouts\AdPlacr\Jobs\PruneHandler;
 use KraftySprouts\AdPlacr\Store\AdStore;
+use KraftySprouts\AdPlacr\Tools\ListAds;
+use KraftySprouts\AdPlacr\Tools\SwitchAd;
 use Teme\Contracts\Admin\HasPluginArea;
 use Teme\Contracts\Admin\HasPluginPages;
 use Teme\Contracts\Admin\PageRequest;
-use Teme\Contracts\Admin\PluginArea;
 use Teme\Contracts\Cards\CardsChanged;
 use Teme\Contracts\Cards\CardsSaved;
 use Teme\Contracts\Cards\HasCards;
@@ -34,13 +35,14 @@ use Teme\Contracts\Plugins\ActionAnswer;
 use Teme\Contracts\Plugins\Plugin;
 use Teme\Contracts\Settings\SettingsReader;
 use Teme\Contracts\Site\SiteInfo;
+use Teme\Contracts\Tools\HasTools;
 use Throwable;
 
 /**
  * The Ad Placr plugin: draws the ads people keep in its area inside articles, around the site and where
  * they put its Ad card, and counts how the ads do. The work is done by the classes it hands Teme.
  */
-final readonly class AdPlacr implements HasCards, HasPluginArea, HasPluginPages, InsertionContributor, PageInsertionContributor, Plugin, PluginHasJobs
+final readonly class AdPlacr implements HasCards, HasPluginArea, HasPluginPages, HasTools, InsertionContributor, PageInsertionContributor, Plugin, PluginHasJobs
 {
     /** The plugin's settings group: `plugin.` and the plugin's code. */
     public const string GROUP = 'plugin.adplacr';
@@ -86,9 +88,17 @@ final readonly class AdPlacr implements HasCards, HasPluginArea, HasPluginPages,
         return ['ad' => new AdCard($this->look(...))];
     }
 
-    public function pluginArea(): PluginArea
+    public function pluginArea(): AdsArea
     {
         return new AdsArea($this->site, $this->cardsChanged, new Spaces($this->themeRegions), new Approvals($this->approvalStates));
+    }
+
+    public function tools(): array
+    {
+        return [
+            'list-ads' => new ListAds($this->pluginArea(), $this->site),
+            'switch-ad' => new SwitchAd($this->insertionsChanged, $this->cardsChanged),
+        ];
     }
 
     public function precedence(): string

@@ -14,6 +14,7 @@ Places your ad code inside your articles, at the paragraph or heading you choose
 - **Versions:** try up to eight against each other, each shown as often as you say.
 - **Separate code for phones,** swapped by screen width, so cached pages stay right for everyone.
 - **Statistics,** if you turn them on: views, clicks and click rate for the site and for each ad.
+- **For connected AI apps:** list your ads, and turn one on or off after a preview. They never see the ad code.
 - **Off for one article:** Teme's own **No inserted content** field keeps automatic ads out of it.
 
 ## Install
@@ -21,7 +22,7 @@ Places your ad code inside your articles, at the paragraph or heading you choose
 Ad Placr needs Teme 5. A site on Teme 4.3 or later gets version 0.4.0.
 
 1. Open **Plugins › Add plugin**, find Ad Placr in the directory and install it.
-2. Turn it on and agree to what it asks for: to place ads in your articles and pages, to count views and clicks with a public address and a small script of its own in visitors' browsers, to run background jobs, and to draw the sketch and preview on an ad's page.
+2. Turn it on and agree to what it asks for: to place ads in your articles and pages, to count views and clicks with a public address and a small script of its own in visitors' browsers, to run background jobs, to draw the sketch and preview on an ad's page, and to offer two tools to the apps you connect.
 
 **Ad Placr** is then in your menu.
 
@@ -43,6 +44,10 @@ Ad Placr needs Teme 5. A site on Teme 4.3 or later gets version 0.4.0.
 ### Put an ad at one exact spot in an article
 
 In the editor, add an **Ad** card where you want it and choose the ad. It shows there whatever the ad's own rules say.
+
+### Let an AI app work with your ads
+
+Connect the app under **Settings › Apps and AI assistants**, and tick **Run your plugins' tools** for it. The person it works as needs the **Manage ads** permission. It can then list your ads, and turn one on or off after a preview. Everything else about an ad, its code included, stays with people.
 
 ### If an ad stays blank
 
